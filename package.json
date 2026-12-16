@@ -12,7 +12,10 @@
     "preview": "vite preview",
     "format": "biome format",
     "lint": "biome lint",
-    "check": "biome check"
+    "check": "biome check",
+    "typecheck": "tsc --noEmit",
+    "verify": "npm run check && npm run typecheck",
+    "prepare": "lefthook install"
   },
   "dependencies": {
     "@mantine/core": "^9.8.2",
@@ -39,6 +42,7 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^6.0.1",
+    "lefthook": "^2.3.3",
     "typescript": "^6.0.2",
     "vite": "^8.0.0"
   },
