@@ -1,66 +1,75 @@
 # AGENTS.md — Frontend (agenda-feita/web)
 
-Guia para agentes e pessoas que trabalham neste frontend. Seções marcadas com **[A DEFINIR]** ainda precisam de decisão.
+Guide for agents and people working on this frontend. Sections marked **[TBD]** still need a decision.
+
+> Detailed documentation and best practices live in [`docs/`](./docs/README.md). Write all documentation in English.
+
+## Documentation
+
+- [`docs/README.md`](./docs/README.md): index and rules for the docs folder
+- [`docs/architecture.md`](./docs/architecture.md): stack, structure, and architecture decisions
+- [`docs/quality-checks.md`](./docs/quality-checks.md): linting, formatting, type checking, and the pre-push hook
+- [`docs/best-practices.md`](./docs/best-practices.md): coding conventions and working agreements
 
 ## Stack
 
-- **Framework:** TanStack Start (SSR) + TanStack Router (rotas baseadas em arquivos)
-- **Dados no cliente:** TanStack Query, integrado ao SSR via `@tanstack/react-router-ssr-query`
-- **UI:** Mantine 9 (core, hooks, modals, notifications) + Tailwind CSS 4 (plugin do Vite)
+- **Framework:** TanStack Start (SSR) + TanStack Router (file-based routes)
+- **Client data:** TanStack Query, integrated with SSR via `@tanstack/react-router-ssr-query`
+- **UI:** Mantine 9 (core, hooks, modals, notifications) + Tailwind CSS 4 (Vite plugin)
 - **Base:** React 19, TypeScript, Vite
 - **Lint/format:** Biome
 - **Type check:** `tsc` (strict)
 - **Git hooks:** lefthook (`lefthook.yml`)
-- **Gerenciador de pacotes:** npm (`package-lock.json`)
+- **Package manager:** npm (`package-lock.json`)
 
-## Comandos
+## Commands
 
-| Comando | O que faz |
+| Command | What it does |
 | --- | --- |
-| `npm run dev` | Servidor de desenvolvimento na porta 3000 |
-| `npm run build` | Build de produção (também gera as rotas) |
-| `npm run preview` | Preview do build |
-| `npm run check` | Biome: lint + format + imports (somente leitura) |
-| `npm run lint` / `npm run format` | Apenas lint / apenas format |
+| `npm run dev` | Development server on port 3000 |
+| `npm run build` | Production build (also generates routes) |
+| `npm run preview` | Preview the build |
+| `npm run check` | Biome: lint + format + imports (read-only) |
+| `npm run lint` / `npm run format` | Lint only / format only |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run verify` | `check` + `typecheck` |
 
-Rode `npm run verify` antes de concluir qualquer mudança.
+Run `npm run verify` before considering any change done.
 
-### Hook de pre-push
+### Pre-push hook
 
-O lefthook roda `check` e `typecheck` em paralelo antes de todo `git push`. O hook é instalado automaticamente pelo script `prepare` no `npm install`. Não use `--no-verify` para contornar falhas: corrija o problema.
+lefthook runs `check` and `typecheck` in parallel before every `git push`. The hook is installed automatically by the `prepare` script on `npm install`. Do not use `--no-verify` to get around failures: fix the problem.
 
-## Decisões de arquitetura
+## Architecture decisions
 
 ### Imports
-- Use o alias `#/*` (mapeado para `./src/*`) em vez de caminhos relativos longos.
+- Use the `#/*` alias (mapped to `./src/*`) instead of long relative paths.
 
-### Roteamento
-- Rotas são baseadas em arquivos (TanStack Router). Não edite o arquivo de rotas gerado (`routeTree.gen.ts`) à mão.
+### Routing
+- Routes are file-based (TanStack Router). Do not edit the generated route file (`routeTree.gen.ts`) by hand.
 
-### Estilo e UI
-- **[A DEFINIR]** Divisão de responsabilidade entre Mantine e Tailwind (ex.: Mantine para componentes, Tailwind para layout e espaçamento).
-- **[A DEFINIR]** Tema: onde ficam os tokens (cores, fontes) e se a fonte da verdade é o tema do Mantine ou o Tailwind.
+### Styling and UI
+- **[TBD]** Split of responsibility between Mantine and Tailwind (e.g. Mantine for components, Tailwind for layout and spacing).
+- **[TBD]** Theme: where tokens (colors, fonts) live, and whether the Mantine theme or Tailwind is the source of truth.
 
-### Dados e estado
-- Dados do servidor passam pelo TanStack Query.
-- **[A DEFINIR]** Uso de loaders do Router vs. `useQuery`; onde ficam as query keys e os hooks de API.
-- **[A DEFINIR]** Estado global do cliente (se necessário) e quando usar estado local.
+### Data and state
+- Server data goes through TanStack Query.
+- **[TBD]** Router loaders vs. `useQuery`; where query keys and API hooks live.
+- **[TBD]** Global client state (if needed) and when to use local state.
 
-### Estrutura de pastas
-- **[A DEFINIR]** Organização de `src/` (por feature ou por tipo), onde ficam componentes compartilhados, hooks, cliente de API e tipos.
+### Folder structure
+- **[TBD]** Organization of `src/` (by feature or by type), and where shared components, hooks, the API client, and types live.
 
 ### Backend / API
-- **[A DEFINIR]** Como o frontend fala com a API (server functions do Start ou API externa), autenticação e tratamento de erros.
+- **[TBD]** How the frontend talks to the API (Start server functions or an external API), authentication, and error handling.
 
-## Convenções de código
+## Code conventions
 
-- Formatação e lint seguem o Biome; não adicione ESLint ou Prettier.
-- **[A DEFINIR]** Nomes de arquivos e componentes, política de testes.
+- Formatting and linting follow Biome. Do not add ESLint or Prettier.
+- **[TBD]** File and component naming, testing policy.
 
-## Para agentes
+## For agents
 
-- Leia o código existente antes de criar abstrações novas e siga os padrões já usados.
-- Não adicione dependências sem alinhar.
-- Mantenha mudanças pequenas e focadas.
+- Read the existing code before creating new abstractions, and follow the patterns already in use.
+- Do not add dependencies without agreeing on it first.
+- Keep changes small and focused.
