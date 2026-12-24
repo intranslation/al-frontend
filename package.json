@@ -2,6 +2,9 @@
   "name": "web",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
   "imports": {
     "#/*": "./src/*"
   },
@@ -45,11 +48,5 @@
     "lefthook": "^2.3.3",
     "typescript": "^6.0.2",
     "vite": "^8.0.0"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild",
-      "lightningcss"
-    ]
   }
 }

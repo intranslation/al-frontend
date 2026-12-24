@@ -9,6 +9,7 @@ This folder is the home for frontend documentation and best practices. If a deci
 | [architecture.md](./architecture.md) | Stack, structure, and architectural decisions |
 | [quality-checks.md](./quality-checks.md) | Linting, formatting, type checking, and the pre-push hook |
 | [best-practices.md](./best-practices.md) | Coding conventions and working agreements |
+| [harness.md](./harness.md) | Plan and progress for making the repo safe for agents to work in |
 
 ## How to use this folder
 

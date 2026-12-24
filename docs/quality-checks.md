@@ -38,6 +38,8 @@ Configured in `biome.json`:
 
 Do not add ESLint or Prettier. Biome is the single tool for linting and formatting.
 
+Biome expects LF line endings. `.gitattributes` makes Git check files out with LF on every system, because Git for Windows would otherwise convert them to CRLF and fail the format check.
+
 ## TypeScript configuration
 
 `tsconfig.json` runs in strict mode and also enables `noUnusedLocals`, `noUnusedParameters`, `noFallthroughCasesInSwitch`, and `noUncheckedSideEffectImports`. `verbatimModuleSyntax` is on, so use `import type` for type-only imports.

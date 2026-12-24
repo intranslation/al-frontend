@@ -33,9 +33,7 @@ This reflects the project as scaffolded. Update it as the structure evolves.
 ## Decisions
 
 ### Import alias
-Use `#/*` (maps to `./src/*`), declared in `package.json` `imports` and mirrored in `tsconfig.json` `paths`. Prefer it over long relative paths.
-
-`tsconfig.json` also declares `@/*`. Do not use it in new code, so there is a single alias.
+Use `#/*` (maps to `./src/*`), declared in `package.json` `imports` and mirrored in `tsconfig.json` `paths`. Prefer it over long relative paths. It is the only alias; do not add others.
 
 ### Routing
 Routes are file-based. `src/routeTree.gen.ts` is generated and excluded from Biome. Do not edit it manually.
