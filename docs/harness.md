@@ -34,9 +34,10 @@ The guide and the practices come last because they should describe code that exi
 - [X] Biome for linting, formatting and import order
 - [X] TypeScript in strict mode
 - [X] Pre-push hook configured with lefthook
-- [ ] Extend Biome to files outside `src/` (`package.json`, `tsconfig.json` and future test and config files)
-- [ ] Turn on `noUncheckedIndexedAccess`
-- [ ] Turn written rules into lint errors: no `any`, no long relative imports, correct hook dependencies
+- [X] Extend Biome to files outside `src/` (`package.json`, `tsconfig.json` and future test and config files)
+- [X] Turn on `noUncheckedIndexedAccess`
+- [X] Turn written rules into lint errors: no `any`, no parent-relative imports, correct hook dependencies
+- [X] Make lint warnings fail the check
 
 See [Quality checks](./quality-checks.md) for how to use them.
 

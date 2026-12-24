@@ -11,7 +11,7 @@ Working agreements for this codebase. Keep them short and enforceable. If a rule
 
 ## TypeScript
 
-- Avoid `any`. Use `unknown` and narrow it, or model the type properly.
+- Do not use `any` (Biome rejects it). Use `unknown` and narrow it, or model the type properly.
 - Use `import type` for type-only imports (required by `verbatimModuleSyntax`).
 - Let TypeScript infer types where it can. Annotate public function boundaries.
 - Remove unused variables and parameters instead of prefixing them. The compiler enforces this.
@@ -30,7 +30,7 @@ Working agreements for this codebase. Keep them short and enforceable. If a rule
 
 ## Imports
 
-- Use the `#/*` alias for anything under `src/`.
+- Use the `#/*` alias to import from another folder under `src/`. `./` is fine for files in the same folder or below; Biome rejects `../`.
 - Let Biome order imports. Do not reorder them by hand.
 
 ## Styling
