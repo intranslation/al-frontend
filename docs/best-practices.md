@@ -30,6 +30,7 @@ Working agreements for this codebase. Keep them short and enforceable. If a rule
 
 ## Imports
 
+- Follow the [import rules](./architecture.md#import-rules) between `routes/`, `features/` and `core/`.
 - Use the `#/*` alias to import from another folder under `src/`. `./` is fine for files in the same folder or below; Biome rejects `../`.
 - Let Biome order imports. Do not reorder them by hand.
 

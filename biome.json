@@ -22,7 +22,9 @@
 		"rules": {
 			"recommended": true,
 			"suspicious": {
-				"noExplicitAny": "error"
+				"noExplicitAny": "error",
+				"noFocusedTests": "error",
+				"noSkippedTests": "error"
 			},
 			"style": {
 				"noRestrictedImports": {
@@ -39,6 +41,60 @@
 			}
 		}
 	},
+	"overrides": [
+		{
+			"includes": ["**/src/core/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": ["../**"],
+										"message": "Use the #/ alias instead of a parent-relative import."
+									},
+									{
+										"group": ["#/features/**", "#/routes/**", "#/router"],
+										"message": "core/ can only import from core/."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["**/src/features/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": ["../**"],
+										"message": "Use the #/ alias instead of a parent-relative import."
+									},
+									{
+										"group": ["#/features/**"],
+										"message": "Features can't import each other. Combine them in a route or move shared code to core/. For a new feature, add its override in biome.json (see docs/architecture.md)."
+									},
+									{
+										"group": ["#/routes/**", "#/router"],
+										"message": "Features can only import from themselves and core/."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		}
+	],
 	"javascript": {
 		"formatter": {
 			"quoteStyle": "double"

@@ -12,7 +12,7 @@ The harness is the set of guides, checks and limits that lets agents (and people
 | --- | --- | --- |
 | 0 | Working baseline | `npm ci`, `verify` and `build` pass on a clean clone |
 | 1 | Code quality | Biome and `tsc` pass, and cover every file we write by hand |
-| 2 | Tests | One component test and one browser test pass |
+| 2 | Tests | Vitest runs and the first unit tests pass |
 | 3 | Single check command | `npm run verify` runs everything, locally and in CI |
 | 4 | Safety limits | Critical actions are blocked or need confirmation |
 | 5 | Project guide | `AGENTS.md` describes commands and structure that already exist |
@@ -45,7 +45,15 @@ See [Quality checks](./quality-checks.md) for how to use them.
 
 Agents can't see the screen, so tests are how they find out that a change broke it.
 
-- [ ] Vitest with Testing Library for components and logic
+- [X] Vitest with Testing Library for components and logic
+- [X] First tests: the home page renders, and each router gets its own query client
+- [X] Tests run in `npm run verify` and in the pre-push hook
+- [X] Every hook must have a test, enforced by `src/hooks.test.ts`
+
+See [Testing](./testing.md) for how to write them.
+
+Postponed until there are real screens and API calls:
+
 - [ ] Playwright for browser tests, which also cover SSR and hydration
 - [ ] First browser test: the home page renders with no console errors
 - [ ] Mock the API at the network level (MSW), so tests don't need the backend running
@@ -58,16 +66,17 @@ The backend owns the business rules (booking conflicts, permissions). Frontend t
 One command, `npm run verify`, used by agents, people and CI:
 
 1. Lint, formatting and import order
-2. Types
-3. Unit and component tests
-4. Production build
-5. `routeTree.gen.ts` is up to date (the build leaves no git diff)
+2. Production build
+3. `routeTree.gen.ts` is up to date (the build doesn't change it)
+4. Types
+5. Unit and component tests
 
-Browser tests run in CI as a separate job, because they are slower.
+Browser tests, once added, run in CI as a separate job, because they are slower.
 
-- [ ] Extend `verify`, which only runs steps 1 and 2 today
-- [ ] Run it in GitHub Actions on every pull request
-- [ ] Claude Code hook that formats edited files
+- [X] `verify` runs all five steps
+- [X] GitHub Actions workflow that runs it on every pull request
+- [ ] See the workflow pass on GitHub
+- [X] Claude Code hook that formats edited files
 
 ## Phase 4: Safety limits
 
@@ -79,14 +88,18 @@ Without approval, an agent must not:
 - push directly to `main`, or bypass hooks with `--no-verify`
 - weaken a check to make it pass (Biome rules, `tsconfig.json`, skipped tests)
 
-- [ ] Configure permissions in `.claude/settings.json`
-- [ ] Protect `main` on GitHub and require the CI check
+- [X] Configure permissions in `.claude/settings.json`
+- [X] Make skipped and focused tests (`test.skip`, `test.only`) lint errors
+- [ ] See the permission rules work in a real session
+- [ ] Protect `main` on GitHub and require the CI check (needs one CI run first)
+
+See [Safety limits](./safety-limits.md) for the rules.
 
 ## Phase 5: Project guide
 
 - [ ] Update `AGENTS.md` with the architecture and final commands, resolving its **[TBD]** sections
-- [ ] Fix the folder structure in [Architecture](./architecture.md), which lists files that no longer exist
-- [ ] Define "done": `npm run verify` passes, new behavior has a test, and visual changes were checked in the browser
+- [X] Define the folder structure in [Architecture](./architecture.md), with import rules enforced by Biome
+- [ ] Define "done": `npm run verify` passes, every hook has a test, other behavior is tested as [Testing](./testing.md#what-to-test) describes, and visual changes were checked in the browser
 - [ ] List what needs confirmation first
 - [ ] Make sure Claude Code and other agents read the same guide
 
@@ -94,7 +107,7 @@ Without approval, an agent must not:
 
 - [ ] Build one complete `Agendamento` (booking) screen as the reference: route, data loading, form, and the loading, empty and error states
 - [ ] Create `.env.example` with the first variable (probably the API address). `VITE_*` variables ship to the browser, so they must never hold a secret
-- [ ] Define where things live: routes, components, API hooks, query keys and types
+- [X] Define where things live: routes, components, API hooks, query keys and types (see [Architecture](./architecture.md#structure))
 - [ ] Reuse rule: look for an existing Mantine component or project code before creating something new
 
 ## Open decisions
@@ -104,7 +117,7 @@ General frontend decisions live in [Architecture](./architecture.md#open-decisio
 - [ ] API types: generate them from the backend's Swagger schema, or write them by hand? The backend has a schema page but no endpoints yet (blocks phase 6)
 - [ ] API access: does the browser call Django directly, or go through Start server functions? This also decides where the login session lives (blocks phase 6)
 - [ ] Mantine and Tailwind: which one owns the theme? (blocks phase 6)
-- [ ] Test location: next to the code or in a separate folder? (blocks phase 2)
+- [X] Test location: unit tests live next to the code
 - [ ] Development environment: Windows or WSL? Settle it together with the backend
 - [ ] Time zone: the backend currently uses `UTC`. Which zone do booking times appear in? (blocks phase 6)
 

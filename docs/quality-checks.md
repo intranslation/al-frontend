@@ -10,7 +10,9 @@ Static checks run locally before code leaves your machine.
 | `npm run lint` | Biome lint only |
 | `npm run format` | Biome format only |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm run verify` | `check` followed by `typecheck` |
+| `npm test` | Unit tests (see [Testing](./testing.md)) |
+| `npm run build:check` | Production build, and fails if `src/routeTree.gen.ts` was out of date |
+| `npm run verify` | `check`, `build:check`, `typecheck`, then `test` |
 
 Run `npm run verify` before considering a change done.
 
@@ -18,13 +20,25 @@ To apply Biome's automatic fixes, run `npx biome check --write`. Review the diff
 
 ## Pre-push hook
 
-[lefthook](https://lefthook.dev) runs `npm run check` and `npm run typecheck` in parallel before every `git push`. The configuration is in `lefthook.yml`.
+[lefthook](https://lefthook.dev) runs `npm run check`, `npm run typecheck` and `npm test` in parallel before every `git push`. The configuration is in `lefthook.yml`.
 
 - The hook is installed automatically by the `prepare` script on `npm install`.
 - To reinstall it manually: `npx lefthook install`.
 - A failing check blocks the push. Fix the problem instead of bypassing it with `--no-verify`.
 
-A local hook can be skipped, so it is a safety net and not a guarantee. A required CI check is the planned next step to enforce this on the server side.
+The hook skips the build to stay fast. A local hook can also be bypassed, so it is a safety net and not a guarantee. CI covers both gaps.
+
+## CI
+
+GitHub Actions runs `npm run verify` on every pull request and on every push to `main` (`.github/workflows/verify.yml`), with the Node version from `.nvmrc`. It is the same command you run locally, so a CI failure can be reproduced on your machine.
+
+## Generated routes
+
+The build regenerates `src/routeTree.gen.ts`. If `build:check` says the file was out of date, it has already been updated: commit the new version and run the command again. The build runs before the type check because an outdated route tree causes confusing type errors.
+
+## Formatting hook for Claude Code
+
+`.claude/settings.json` runs `scripts/format-edited-file.mjs` after each edit Claude makes. It formats the file and sorts imports, but applies no lint fixes, because those could remove an import that the next edit is about to use.
 
 ## Biome configuration
 
@@ -32,7 +46,8 @@ Configured in `biome.json`:
 
 - Tabs for indentation and double quotes for strings.
 - Recommended lint rules enabled, including the React ones (hook dependencies, hooks at the top level, `dangerouslySetInnerHTML`).
-- `any` and parent-relative imports (`../`) are errors.
+- Skipped and focused tests, `any`, and parent-relative imports (`../`) are errors.
+- Imports between `routes/`, `features/` and `core/` follow the [import rules](./architecture.md#import-rules).
 - Warnings fail `check` and `lint` (`--error-on-warnings`), because a warning that doesn't fail is easy to miss.
 - Import organization enabled.
 - Scope is every file type Biome supports, including config files. Files ignored by Git are skipped. Biome does not check Markdown or YAML.
@@ -58,5 +73,4 @@ Fix the cause first. If a suppression is truly justified, keep it as narrow as p
 
 ## Planned
 
-- A CI workflow that runs `npm run verify` on pull requests, marked as a required check.
-- A test runner, once the testing approach is decided.
+- Mark the CI check as required on `main`.

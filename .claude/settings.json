@@ -1,0 +1,75 @@
+{
+	"permissions": {
+		"deny": [
+			"Read(**/.env)",
+			"Read(**/.env.local)",
+			"Read(**/.env.development)",
+			"Read(**/.env.development.local)",
+			"Read(**/.env.production)",
+			"Read(**/.env.production.local)",
+			"Read(**/.env.staging)",
+			"Read(**/.env.test)",
+			"Read(**/.env.test.local)",
+			"Edit(**/.env)",
+			"Edit(**/.env.local)",
+			"Edit(**/.env.development)",
+			"Edit(**/.env.development.local)",
+			"Edit(**/.env.production)",
+			"Edit(**/.env.production.local)",
+			"Edit(**/.env.staging)",
+			"Edit(**/.env.test)",
+			"Edit(**/.env.test.local)",
+			"Edit(/src/routeTree.gen.ts)",
+			"Edit(/package-lock.json)",
+			"Bash(git * --no-verify*)",
+			"Bash(git commit -n *)",
+			"PowerShell(git * --no-verify*)",
+			"PowerShell(git commit -n *)"
+		],
+		"ask": [
+			"Edit(/package.json)",
+			"Edit(/biome.json)",
+			"Edit(/tsconfig.json)",
+			"Edit(/tsr.config.json)",
+			"Edit(/lefthook.yml)",
+			"Edit(/vitest.config.ts)",
+			"Edit(/vitest.setup.ts)",
+			"Edit(/src/hooks.test.ts)",
+			"Edit(/scripts/**)",
+			"Edit(/.github/**)",
+			"Edit(/.claude/**)",
+			"Bash(git push *)",
+			"Bash(git add -f *)",
+			"Bash(git add --force *)",
+			"Bash(npm install *)",
+			"Bash(npm i *)",
+			"Bash(npm add *)",
+			"Bash(npm uninstall *)",
+			"Bash(npm remove *)",
+			"Bash(npm update *)",
+			"PowerShell(git push *)",
+			"PowerShell(git add -f *)",
+			"PowerShell(git add --force *)",
+			"PowerShell(npm install *)",
+			"PowerShell(npm i *)",
+			"PowerShell(npm add *)",
+			"PowerShell(npm uninstall *)",
+			"PowerShell(npm remove *)",
+			"PowerShell(npm update *)"
+		]
+	},
+	"hooks": {
+		"PostToolUse": [
+			{
+				"matcher": "Write|Edit",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "node \"$CLAUDE_PROJECT_DIR/scripts/format-edited-file.mjs\"",
+						"timeout": 30
+					}
+				]
+			}
+		]
+	}
+}

@@ -5,3 +5,5 @@ pre-push:
       run: npm run check
     typecheck:
       run: npm run typecheck
+    test:
+      run: npm test
