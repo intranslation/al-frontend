@@ -18,6 +18,7 @@ Limits on what an agent can do in this repo. The rules for Claude Code live in `
 | `git push` | It publishes work. Never push directly to `main`: use a branch and a pull request |
 | Installing, updating or removing packages, or editing `package.json` | Dependencies are agreed on first. `npm ci` is free to run |
 | Editing check configuration: Biome, TypeScript, Vitest, lefthook, `scripts/`, `.github/`, `src/hooks.test.ts` | A failing check must be fixed, not weakened |
+| Adding a URL param for UI state | It becomes part of the public URL. No tool enforces this one, so ask |
 | Editing `.claude/` | It holds these limits |
 | `git add --force` | It can commit ignored files, such as `.env` |
 

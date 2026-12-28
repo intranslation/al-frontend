@@ -10,7 +10,7 @@ Static checks run locally before code leaves your machine.
 | `npm run lint` | Biome lint only |
 | `npm run format` | Biome format only |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm test` | Unit tests (see [Testing](./testing.md)) |
+| `npm test` | Unit and integration tests (see [Testing](./testing.md)) |
 | `npm run build:check` | Production build, and fails if `src/routeTree.gen.ts` was out of date |
 | `npm run verify` | `check`, `build:check`, `typecheck`, then `test` |
 

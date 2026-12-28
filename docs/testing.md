@@ -1,6 +1,6 @@
 # Testing
 
-Unit tests run with [Vitest](https://vitest.dev) and [Testing Library](https://testing-library.com/react), in a simulated browser (jsdom). Browser tests are postponed, see the [harness plan](./harness.md).
+Unit and integration tests run with [Vitest](https://vitest.dev) and [Testing Library](https://testing-library.com/react), in a simulated browser (jsdom). Browser tests are postponed, see the [harness plan](./harness.md).
 
 ## Commands
 
@@ -14,12 +14,15 @@ Use `npm test` in scripts and agents. `test:watch` never exits by itself.
 
 ## Principle: test behavior, not implementation
 
-- **Components:** test what the user does and sees.
-- **Hooks:** test everything the hook promises, directly and in depth.
+- **Hooks:** always tested. They hold the business logic, so test everything the hook promises, directly and in depth.
+- **Big components:** integration test. Render the whole thing and test what the user does and sees.
+- **Small components and UI primitives:** no test of their own. The integration tests use them for real.
 
-### Components
+A component is big when it is composed of many small components, or orchestrates the behavior of many components. See [Building a complex component](./architecture.md#building-a-complex-component).
 
-A component test acts like a user: open the screen, click, type, then check what appears. It doesn't know how the code does it. **If a refactor keeps the behavior the same, no test should break.**
+### Big components
+
+An integration test renders the big component with its real hooks and primitives, and fakes only the network, with the mocks in `core/api/mocks/`. It acts like a user: open the screen, click, type, then check what appears. It doesn't know how the code does it. **If a refactor keeps the behavior the same, no test should break.**
 
 | Do | Don't |
 | --- | --- |
@@ -28,6 +31,8 @@ A component test acts like a user: open the screen, click, type, then check what
 | Let the real child components and hooks run | Mock our own components and hooks |
 | Fake only the edges: network, clock, browser APIs | Fake modules inside `src/` |
 | Write explicit expectations | Use snapshots of the rendered HTML |
+
+The hook's own test covers every rule and edge case. The integration test checks that the pieces work together: the main path, plus the errors the user can run into. Don't repeat every hook case here.
 
 For a booking form, "picking a taken slot shows an error and keeps the typed name" is a good test. "`setError` is called with `SLOT_TAKEN`" is not.
 
@@ -59,11 +64,10 @@ For everything else, ask: if it broke, would a user notice, and would the type c
 
 | Test it | Skip it |
 | --- | --- |
-| Every hook (mandatory) | Components that only display props |
+| Every hook (mandatory) | Small components and UI primitives |
 | Logic with branches or calculations: dates, time slots, prices | Thin route files, layouts and styling |
-| Forms: validation, errors, keeping what the user typed | Types, constants and config |
-| Loading, empty and error states with their own logic | Simple wrappers around a library, unless they are hooks |
-| Anything that would hurt if it broke: booking, payment, login | |
+| Big components, as integration tests: forms, booking, payment, login | Types, constants, config and generated code |
+| Loading, empty and error states, inside those integration tests | Simple wrappers around a library, unless they are hooks |
 
 Prefer one test of a whole behavior over several tests of its small parts.
 
@@ -74,10 +78,10 @@ Prefer one test of a whole behavior over several tests of its small parts.
 - Import `test` and `expect` from `vitest`. Globals are off, so nothing appears by magic.
 - Name the test after the behavior, not the function: "shows an error when the slot is taken".
 - Find elements the way a user does: `getByRole` first, then `getByLabelText` or `getByText`. Avoid test ids and CSS classes.
-- Don't test the library (Mantine, Router, Query). Test what this project adds.
+- Don't test the library (components, Router, Query) or Orval's output. Test what this project adds.
 - A bug fix comes with a test that fails without the fix.
 
-## What unit tests can't show
+## What these tests can't show
 
 jsdom has no layout and doesn't run SSR, so these tests don't prove that a page looks right or hydrates correctly. Check visual changes in the browser.
 
