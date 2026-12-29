@@ -47,11 +47,12 @@ Configured in `biome.json`:
 - Tabs for indentation and double quotes for strings.
 - Recommended lint rules enabled, including the React ones (hook dependencies, hooks at the top level, `dangerouslySetInnerHTML`).
 - Skipped and focused tests, `any`, and parent-relative imports (`../`) are errors.
+- Raw `<h1>` to `<h6>` and `<p>` tags are errors: use Mantine's `Title` and `Text`. Tailwind font classes are not checked.
 - Imports between `routes/`, `features/` and `core/` follow the [import rules](./architecture.md#import-rules).
 - Warnings fail `check` and `lint` (`--error-on-warnings`), because a warning that doesn't fail is easy to miss.
 - Import organization enabled.
 - Scope is every file type Biome supports, including config files. Files ignored by Git are skipped. Biome does not check Markdown or YAML.
-- Excluded: `src/routeTree.gen.ts` and `package-lock.json` (both generated).
+- Excluded: `src/routeTree.gen.ts`, `src/core/api/generated/` and `package-lock.json` (all generated). TypeScript still checks the generated code.
 
 Do not add ESLint or Prettier. Biome is the single tool for linting and formatting.
 

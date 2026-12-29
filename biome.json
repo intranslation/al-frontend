@@ -7,13 +7,25 @@
 	},
 	"files": {
 		"ignoreUnknown": true,
-		"includes": ["**", "!**/src/routeTree.gen.ts", "!**/package-lock.json"]
+		"includes": [
+			"**",
+			"!**/src/routeTree.gen.ts",
+			"!**/src/core/api/generated",
+			"!**/package-lock.json",
+			"!**/public/mockServiceWorker.js"
+		]
 	},
 	"formatter": {
 		"enabled": true,
 		"indentStyle": "tab"
 	},
-	"assist": { "actions": { "source": { "organizeImports": "on" } } },
+	"assist": {
+		"actions": {
+			"source": {
+				"organizeImports": "on"
+			}
+		}
+	},
 	"linter": {
 		"enabled": true,
 		"domains": {
@@ -21,6 +33,22 @@
 		},
 		"rules": {
 			"recommended": true,
+			"correctness": {
+				"noRestrictedElements": {
+					"level": "error",
+					"options": {
+						"elements": {
+							"h1": "Use Mantine's <Title order={1}>.",
+							"h2": "Use Mantine's <Title order={2}>.",
+							"h3": "Use Mantine's <Title order={3}>.",
+							"h4": "Use Mantine's <Title order={4}>.",
+							"h5": "Use Mantine's <Title order={5}>.",
+							"h6": "Use Mantine's <Title order={6}>.",
+							"p": "Use Mantine's <Text>."
+						}
+					}
+				}
+			},
 			"suspicious": {
 				"noExplicitAny": "error",
 				"noFocusedTests": "error",
@@ -82,6 +110,90 @@
 									{
 										"group": ["#/features/**"],
 										"message": "Features can't import each other. Combine them in a route or move shared code to core/. For a new feature, add its override in biome.json (see docs/architecture.md)."
+									},
+									{
+										"group": ["#/routes/**", "#/router"],
+										"message": "Features can only import from themselves and core/."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["**/src/features/booking/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": ["../**"],
+										"message": "Use the #/ alias instead of a parent-relative import."
+									},
+									{
+										"group": ["#/features/**", "!#/features/booking/**"],
+										"message": "Features can't import each other. Combine them in a route or move shared code to core/."
+									},
+									{
+										"group": ["#/routes/**", "#/router"],
+										"message": "Features can only import from themselves and core/."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["**/src/features/auth/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": ["../**"],
+										"message": "Use the #/ alias instead of a parent-relative import."
+									},
+									{
+										"group": ["#/features/**", "!#/features/auth/**"],
+										"message": "Features can't import each other. Combine them in a route or move shared code to core/."
+									},
+									{
+										"group": ["#/routes/**", "#/router"],
+										"message": "Features can only import from themselves and core/."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["**/src/features/calendars/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": ["../**"],
+										"message": "Use the #/ alias instead of a parent-relative import."
+									},
+									{
+										"group": ["#/features/**", "!#/features/calendars/**"],
+										"message": "Features can't import each other. Combine them in a route or move shared code to core/."
 									},
 									{
 										"group": ["#/routes/**", "#/router"],
