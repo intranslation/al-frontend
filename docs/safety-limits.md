@@ -9,6 +9,7 @@ Limits on what an agent can do in this repo. The rules for Claude Code live in `
 | Reading or editing `.env` files (except `.env.example`) | They hold secrets | Ask the user to change them |
 | Editing `src/routeTree.gen.ts` | It is generated | Run `npm run build` |
 | Editing `package-lock.json` by hand | It is generated | Use npm |
+| Editing `src/core/api/generated/` | It is generated | Run `npm run api:generate` |
 | Skipping Git hooks (`--no-verify`) | It hides failing checks | Fix the failure |
 
 ## Needs confirmation

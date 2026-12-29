@@ -10,33 +10,93 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CalendarRouteImport } from './routes/calendar'
+import { Route as CalendarsRouteImport } from './routes/calendars'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as CalendarsIndexRouteImport } from './routes/calendars.index'
+import { Route as CalendarsCalendarIdRouteImport } from './routes/calendars.$calendarId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CalendarRoute = CalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalendarsRoute = CalendarsRouteImport.update({
+  id: '/calendars',
+  path: '/calendars',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalendarsIndexRoute = CalendarsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CalendarsRoute,
+} as any)
+const CalendarsCalendarIdRoute = CalendarsCalendarIdRouteImport.update({
+  id: '/$calendarId',
+  path: '/$calendarId',
+  getParentRoute: () => CalendarsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/calendar': typeof CalendarRoute
+  '/calendars': typeof CalendarsRouteWithChildren
+  '/login': typeof LoginRoute
+  '/calendars/$calendarId': typeof CalendarsCalendarIdRoute
+  '/calendars/': typeof CalendarsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/calendar': typeof CalendarRoute
+  '/login': typeof LoginRoute
+  '/calendars/$calendarId': typeof CalendarsCalendarIdRoute
+  '/calendars': typeof CalendarsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/calendar': typeof CalendarRoute
+  '/calendars': typeof CalendarsRouteWithChildren
+  '/login': typeof LoginRoute
+  '/calendars/$calendarId': typeof CalendarsCalendarIdRoute
+  '/calendars/': typeof CalendarsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/calendar'
+    | '/calendars'
+    | '/login'
+    | '/calendars/$calendarId'
+    | '/calendars/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/calendar' | '/login' | '/calendars/$calendarId' | '/calendars'
+  id:
+    | '__root__'
+    | '/'
+    | '/calendar'
+    | '/calendars'
+    | '/login'
+    | '/calendars/$calendarId'
+    | '/calendars/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CalendarRoute: typeof CalendarRoute
+  CalendarsRoute: typeof CalendarsRouteWithChildren
+  LoginRoute: typeof LoginRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +108,63 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/calendar': {
+      id: '/calendar'
+      path: '/calendar'
+      fullPath: '/calendar'
+      preLoaderRoute: typeof CalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calendars': {
+      id: '/calendars'
+      path: '/calendars'
+      fullPath: '/calendars'
+      preLoaderRoute: typeof CalendarsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calendars/': {
+      id: '/calendars/'
+      path: '/'
+      fullPath: '/calendars/'
+      preLoaderRoute: typeof CalendarsIndexRouteImport
+      parentRoute: typeof CalendarsRoute
+    }
+    '/calendars/$calendarId': {
+      id: '/calendars/$calendarId'
+      path: '/$calendarId'
+      fullPath: '/calendars/$calendarId'
+      preLoaderRoute: typeof CalendarsCalendarIdRouteImport
+      parentRoute: typeof CalendarsRoute
+    }
   }
 }
 
+interface CalendarsRouteChildren {
+  CalendarsCalendarIdRoute: typeof CalendarsCalendarIdRoute
+  CalendarsIndexRoute: typeof CalendarsIndexRoute
+}
+
+const CalendarsRouteChildren: CalendarsRouteChildren = {
+  CalendarsCalendarIdRoute: CalendarsCalendarIdRoute,
+  CalendarsIndexRoute: CalendarsIndexRoute,
+}
+
+const CalendarsRouteWithChildren = CalendarsRoute._addFileChildren(
+  CalendarsRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CalendarRoute: CalendarRoute,
+  CalendarsRoute: CalendarsRouteWithChildren,
+  LoginRoute: LoginRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

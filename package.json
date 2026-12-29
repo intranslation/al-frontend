@@ -19,12 +19,14 @@
 		"typecheck": "tsc --noEmit",
 		"test": "vitest run",
 		"test:watch": "vitest",
+		"api:generate": "orval",
 		"build:check": "node scripts/build-check.mjs",
 		"verify": "npm run check && npm run build:check && npm run typecheck && npm test",
 		"prepare": "lefthook install"
 	},
 	"dependencies": {
 		"@mantine/core": "^9.8.2",
+		"@mantine/dates": "^9.8.2",
 		"@mantine/hooks": "^9.8.2",
 		"@mantine/modals": "^9.8.2",
 		"@mantine/notifications": "^9.8.2",
@@ -36,9 +38,11 @@
 		"@tanstack/react-router-devtools": "1.167.4",
 		"@tanstack/react-router-ssr-query": "1.167.3",
 		"@tanstack/react-start": "1.169.7",
+		"dayjs": "^1.11.23",
 		"react": "^19.2.0",
 		"react-dom": "^19.2.0",
-		"tailwindcss": "^4.1.18"
+		"tailwindcss": "^4.1.18",
+		"zustand": "^5.1.1"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.4.5",
@@ -52,8 +56,15 @@
 		"@vitejs/plugin-react": "^6.0.1",
 		"jsdom": "^31.3.0",
 		"lefthook": "^2.3.3",
+		"msw": "^3.0.13",
+		"orval": "^8.57.0",
 		"typescript": "^6.0.2",
 		"vite": "^8.0.0",
 		"vitest": "^5.1.2"
+	},
+	"msw": {
+		"workerDirectory": [
+			"public"
+		]
 	}
 }

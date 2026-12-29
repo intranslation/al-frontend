@@ -22,7 +22,7 @@ A component is big when it is composed of many small components, or orchestrates
 
 ### Big components
 
-An integration test renders the big component with its real hooks and primitives, and fakes only the network, with the mocks in `core/api/mocks/`. It acts like a user: open the screen, click, type, then check what appears. It doesn't know how the code does it. **If a refactor keeps the behavior the same, no test should break.**
+An integration test renders the big component with its real hooks and primitives, and fakes only the network, with the mocks in `core/api/custom/`. It acts like a user: open the screen, click, type, then check what appears. It doesn't know how the code does it. **If a refactor keeps the behavior the same, no test should break.**
 
 | Do | Don't |
 | --- | --- |
@@ -73,6 +73,8 @@ Prefer one test of a whole behavior over several tests of its small parts.
 
 ## Writing tests
 
+- Render components with `renderWithProviders` from `#/core/testing/render`, or `renderWithRouter` when they have links. The router appears a moment later, so start with a `findBy` query. For hooks that call the API, pass `TestProviders` from `#/core/testing/providers` as the `wrapper` of `renderHook`.
+- Every test starts with the default mocks. To test another answer, such as an empty list or an error, use `server.use(...)` inside the test. It is undone afterwards.
 - Test hooks with `renderHook` from `@testing-library/react`. If a hook only makes sense with a UI, its test can render a small component that uses it.
 - Put the test next to the code: `price.ts` and `price.test.ts`.
 - Import `test` and `expect` from `vitest`. Globals are off, so nothing appears by magic.
@@ -88,5 +90,5 @@ jsdom has no layout and doesn't run SSR, so these tests don't prove that a page 
 ## Configuration
 
 - `vitest.config.ts` is separate from `vite.config.ts`, so tests don't load the TanStack Start plugin, which builds the server and regenerates routes.
-- `vitest.setup.ts` removes rendered components after each test.
+- `vitest.setup.ts` starts the API mocks, and after each test removes rendered components and resets the mocks.
 - `tsr.config.json` tells the router to ignore `*.test.ts(x)`, so a test inside `src/routes/` doesn't become a page.

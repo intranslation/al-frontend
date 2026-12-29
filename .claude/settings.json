@@ -21,6 +21,7 @@
 			"Edit(**/.env.test.local)",
 			"Edit(/src/routeTree.gen.ts)",
 			"Edit(/package-lock.json)",
+			"Edit(/src/core/api/generated/**)",
 			"Bash(git * --no-verify*)",
 			"Bash(git commit -n *)",
 			"PowerShell(git * --no-verify*)",

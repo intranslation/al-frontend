@@ -1,7 +1,8 @@
+import { Title } from "@mantine/core";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({ component: Home });
 
 function Home() {
-	return <h1>Hello world</h1>;
+	return <Title order={1}>Hello world</Title>;
 }

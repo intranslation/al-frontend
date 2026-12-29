@@ -1,3 +1,8 @@
+import {
+	ColorSchemeScript,
+	MantineProvider,
+	mantineHtmlProps,
+} from "@mantine/core";
 import type { QueryClient } from "@tanstack/react-query";
 import {
 	createRootRouteWithContext,
@@ -5,6 +10,7 @@ import {
 	Scripts,
 } from "@tanstack/react-router";
 
+import { theme } from "#/core/theme";
 import appCss from "#/styles.css?url";
 
 interface RouterContext {
@@ -18,19 +24,32 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 			{ name: "viewport", content: "width=device-width, initial-scale=1" },
 			{ title: "Agenda Feita" },
 		],
-		links: [{ rel: "stylesheet", href: appCss }],
+		links: [
+			{ rel: "preconnect", href: "https://fonts.googleapis.com" },
+			{
+				rel: "preconnect",
+				href: "https://fonts.gstatic.com",
+				crossOrigin: "anonymous",
+			},
+			{
+				rel: "stylesheet",
+				href: "https://fonts.googleapis.com/css2?family=Open+Sans:wght@400..700&display=swap",
+			},
+			{ rel: "stylesheet", href: appCss },
+		],
 	}),
 	shellComponent: RootDocument,
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
 	return (
-		<html lang="pt-BR">
+		<html lang="pt-BR" {...mantineHtmlProps}>
 			<head>
+				<ColorSchemeScript />
 				<HeadContent />
 			</head>
 			<body>
-				{children}
+				<MantineProvider theme={theme}>{children}</MantineProvider>
 				<Scripts />
 			</body>
 		</html>
