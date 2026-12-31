@@ -10,15 +10,23 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccountRouteImport } from './routes/account'
 import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as CalendarsRouteImport } from './routes/calendars'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as CalendarsIndexRouteImport } from './routes/calendars.index'
 import { Route as CalendarsCalendarIdRouteImport } from './routes/calendars.$calendarId'
+import { Route as VerifyEmailKeyRouteImport } from './routes/verify-email.$key'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CalendarRoute = CalendarRouteImport.update({
@@ -36,6 +44,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CalendarsIndexRoute = CalendarsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -46,57 +59,88 @@ const CalendarsCalendarIdRoute = CalendarsCalendarIdRouteImport.update({
   path: '/$calendarId',
   getParentRoute: () => CalendarsRoute,
 } as any)
+const VerifyEmailKeyRoute = VerifyEmailKeyRouteImport.update({
+  id: '/verify-email/$key',
+  path: '/verify-email/$key',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/calendar': typeof CalendarRoute
   '/calendars': typeof CalendarsRouteWithChildren
   '/login': typeof LoginRoute
+  '/welcome': typeof WelcomeRoute
   '/calendars/$calendarId': typeof CalendarsCalendarIdRoute
+  '/verify-email/$key': typeof VerifyEmailKeyRoute
   '/calendars/': typeof CalendarsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/calendar': typeof CalendarRoute
   '/login': typeof LoginRoute
+  '/welcome': typeof WelcomeRoute
   '/calendars/$calendarId': typeof CalendarsCalendarIdRoute
+  '/verify-email/$key': typeof VerifyEmailKeyRoute
   '/calendars': typeof CalendarsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/calendar': typeof CalendarRoute
   '/calendars': typeof CalendarsRouteWithChildren
   '/login': typeof LoginRoute
+  '/welcome': typeof WelcomeRoute
   '/calendars/$calendarId': typeof CalendarsCalendarIdRoute
+  '/verify-email/$key': typeof VerifyEmailKeyRoute
   '/calendars/': typeof CalendarsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/account'
     | '/calendar'
     | '/calendars'
     | '/login'
+    | '/welcome'
     | '/calendars/$calendarId'
+    | '/verify-email/$key'
     | '/calendars/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/calendar' | '/login' | '/calendars/$calendarId' | '/calendars'
+  to:
+    | '/'
+    | '/account'
+    | '/calendar'
+    | '/login'
+    | '/welcome'
+    | '/calendars/$calendarId'
+    | '/verify-email/$key'
+    | '/calendars'
   id:
     | '__root__'
     | '/'
+    | '/account'
     | '/calendar'
     | '/calendars'
     | '/login'
+    | '/welcome'
     | '/calendars/$calendarId'
+    | '/verify-email/$key'
     | '/calendars/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccountRoute: typeof AccountRoute
   CalendarRoute: typeof CalendarRoute
   CalendarsRoute: typeof CalendarsRouteWithChildren
   LoginRoute: typeof LoginRoute
+  WelcomeRoute: typeof WelcomeRoute
+  VerifyEmailKeyRoute: typeof VerifyEmailKeyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -106,6 +150,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/calendar': {
@@ -129,6 +180,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/calendars/': {
       id: '/calendars/'
       path: '/'
@@ -142,6 +200,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/calendars/$calendarId'
       preLoaderRoute: typeof CalendarsCalendarIdRouteImport
       parentRoute: typeof CalendarsRoute
+    }
+    '/verify-email/$key': {
+      id: '/verify-email/$key'
+      path: '/verify-email/$key'
+      fullPath: '/verify-email/$key'
+      preLoaderRoute: typeof VerifyEmailKeyRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -162,9 +227,12 @@ const CalendarsRouteWithChildren = CalendarsRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccountRoute: AccountRoute,
   CalendarRoute: CalendarRoute,
   CalendarsRoute: CalendarsRouteWithChildren,
   LoginRoute: LoginRoute,
+  WelcomeRoute: WelcomeRoute,
+  VerifyEmailKeyRoute: VerifyEmailKeyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

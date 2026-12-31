@@ -1,73 +1,78 @@
 import { Text, Title } from "@mantine/core";
 import { Link } from "@tanstack/react-router";
-import dayjs from "dayjs";
 import { useState } from "react";
-import type { OwnedCalendar } from "#/core/api/custom/calendars/types";
-import { Button } from "#/core/components/button";
-import { CountBadge } from "#/core/components/count-badge";
+import type { CalendarSummary } from "#/core/api/custom/calendars/types";
+import { ActionMenu } from "#/core/components/action-menu";
+import { Leaf } from "#/core/components/logo";
 import { Modal } from "#/core/components/modal";
 import { Panel } from "#/core/components/panel";
-import { CalendarForm } from "#/features/calendars/components/calendar-form";
+import { CalendarNumbers } from "#/features/calendars/components/calendar-numbers";
+import { CalendarPeriod } from "#/features/calendars/components/calendar-period";
 import { DeleteCalendar } from "#/features/calendars/components/delete-calendar";
+import { EditCalendar } from "#/features/calendars/components/edit-calendar";
 import { describeOpenDays } from "#/features/calendars/open-days";
 
-const formatDate = (date: string) => dayjs(date).format("DD/MM/YYYY");
-
-export function CalendarCard({ calendar }: { calendar: OwnedCalendar }) {
+export function CalendarCard({ calendar }: { calendar: CalendarSummary }) {
 	const [openModal, setOpenModal] = useState<"edit" | "delete" | null>(null);
 	const close = () => setOpenModal(null);
-	const { name, bookings_count: count } = calendar;
+	const { name, blocked_days, closed_dates } = calendar;
 
 	return (
-		<div className="relative">
-			<Panel>
-				<div className="flex flex-col gap-4 p-2 sm:flex-row sm:items-center sm:justify-between sm:p-0">
-					<div className="flex min-w-0 flex-col gap-1">
-						<Title order={2} size="h3" className="break-words">
-							<Link
-								to="/calendars/$calendarId"
-								params={{ calendarId: String(calendar.id) }}
-								className="hover:underline"
-							>
-								{/* Makes the whole card clickable. */}
-								<span aria-hidden="true" className="absolute inset-0" />
-								{name}
-							</Link>
-						</Title>
-						<Text c="gray.7">
-							{formatDate(calendar.start_date)} a{" "}
-							{formatDate(calendar.end_date)}
-						</Text>
-						<Text c="gray.7">{describeOpenDays(calendar)}</Text>
-						<CountBadge
-							count={count}
-							legend={count === 1 ? "agendamento" : "agendamentos"}
-						/>
+		<div className="relative rounded-3xl ring-2 ring-(--mantine-color-forest-2)">
+			<Panel color="green">
+				<div className="flex flex-col gap-3 p-2">
+					<div className="flex items-center justify-between gap-3">
+						<div className="flex min-w-0 items-center gap-2">
+							<span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-(--mantine-primary-color-filled)">
+								<Leaf className="size-5" />
+							</span>
+							<div className="min-w-0">
+								<Title order={2} size="h3" className="break-words">
+									<Link
+										to="/calendars/$calendarId"
+										params={{ calendarId: String(calendar.id) }}
+										className="outline-white! hover:underline"
+									>
+										{/* Makes the whole card clickable. */}
+										<span aria-hidden="true" className="absolute inset-0" />
+										{name}
+									</Link>
+								</Title>
+								{blocked_days && closed_dates && (
+									<Text c="forest.1">
+										{describeOpenDays({ blocked_days, closed_dates })}
+									</Text>
+								)}
+							</div>
+						</div>
+						{/* Stays above the link that covers the card. */}
+						<div className="relative">
+							<ActionMenu
+								label={`Ações de ${name}`}
+								color="white"
+								actions={[
+									{ label: "Editar", onClick: () => setOpenModal("edit") },
+									{
+										label: "Excluir",
+										onClick: () => setOpenModal("delete"),
+										danger: true,
+									},
+								]}
+							/>
+						</div>
 					</div>
-					{/* Stays above the link that covers the card. */}
-					<div className="relative flex shrink-0 gap-2">
-						<Button
-							variant="secondary"
-							label={`Editar ${name}`}
-							onClick={() => setOpenModal("edit")}
-						>
-							Editar
-						</Button>
-						<Button
-							variant="secondary"
-							label={`Excluir ${name}`}
-							onClick={() => setOpenModal("delete")}
-						>
-							Excluir
-						</Button>
-					</div>
+					<CalendarPeriod
+						startDate={calendar.start_date}
+						endDate={calendar.end_date}
+					/>
+					<CalendarNumbers calendar={calendar} />
 				</div>
 				<Modal
 					title="Editar calendário"
 					opened={openModal === "edit"}
 					onClose={close}
 				>
-					<CalendarForm calendar={calendar} onClose={close} />
+					<EditCalendar calendarId={String(calendar.id)} onClose={close} />
 				</Modal>
 				<Modal
 					title="Excluir calendário"

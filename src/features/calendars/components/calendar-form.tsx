@@ -1,4 +1,4 @@
-import type { OwnedCalendar } from "#/core/api/custom/calendars/types";
+import type { CalendarDetails } from "#/core/api/generated/models";
 import { Button } from "#/core/components/button";
 import { Checkbox } from "#/core/components/checkbox";
 import { ErrorMessage } from "#/core/components/error-message";
@@ -11,11 +11,11 @@ export function CalendarForm({
 	onClose,
 }: {
 	/** Leave it out to add a new calendar. */
-	calendar?: OwnedCalendar;
+	calendar?: CalendarDetails;
 	onClose: () => void;
 }) {
-	const { values, errors, setValue, submit, isPending, failure } =
-		useCalendarForm({ calendar, onSuccess: onClose });
+	const form = useCalendarForm({ calendar, onSuccess: onClose });
+	const { values, errors, setValue, submit, isPending, failure } = form;
 
 	return (
 		<form
@@ -51,13 +51,18 @@ export function CalendarForm({
 			</div>
 			<Checkbox
 				label="Abre nos fins de semana"
-				checked={values.open_on_weekends}
-				onChange={(checked) => setValue("open_on_weekends", checked)}
+				checked={form.isOpenOn("weekends")}
+				onChange={(checked) => form.setOpenOn("weekends", checked)}
+			/>
+			<Checkbox
+				label="Abre nos feriados nacionais"
+				checked={form.isOpenOn("holidays")}
+				onChange={(checked) => form.setOpenOn("holidays", checked)}
 			/>
 			<ClosedDaysField
 				calendar={values}
-				onChange={(days) => setValue("closed_days", days)}
-				error={errors.closed_days}
+				onChange={(days) => setValue("closed_dates", days)}
+				error={errors.closed_dates}
 			/>
 			<div className="flex justify-end gap-2">
 				<Button variant="secondary" onClick={onClose}>

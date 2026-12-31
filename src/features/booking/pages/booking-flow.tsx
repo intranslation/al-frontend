@@ -35,33 +35,35 @@ export function BookingFlow() {
 	}
 	return (
 		<Stepper labels={labels} active={position[booking.step]}>
-			<Panel>
-				{booking.step === "calendar" && (
-					<CalendarStep
-						days={booking.days}
-						bookedDays={booking.bookedDays.data}
-						today={booking.today}
-						onSelect={booking.selectDays}
-						onClear={booking.clearDays}
-						onConfirm={booking.goNext}
-					/>
-				)}
-				{booking.step === "extras" && (
-					<ExtrasStep onBack={booking.goBack} onContinue={booking.goNext} />
-				)}
-				{booking.step === "payment" && (
-					<PaymentStep
-						days={booking.days}
-						onBack={booking.goBack}
-						onPay={booking.goNext}
-					/>
-				)}
-				{booking.step === "done" && (
-					<Title order={2} ta="center">
-						Reserva concluída
-					</Title>
-				)}
-			</Panel>
+			{booking.step === "calendar" && (
+				<CalendarStep
+					days={booking.days}
+					bookedDays={booking.bookedDays.data}
+					today={booking.today}
+					onSelect={booking.selectDays}
+					onClear={booking.clearDays}
+					onConfirm={booking.goNext}
+				/>
+			)}
+			{booking.step !== "calendar" && (
+				<Panel>
+					{booking.step === "extras" && (
+						<ExtrasStep onBack={booking.goBack} onContinue={booking.goNext} />
+					)}
+					{booking.step === "payment" && (
+						<PaymentStep
+							days={booking.days}
+							onBack={booking.goBack}
+							onPay={booking.goNext}
+						/>
+					)}
+					{booking.step === "done" && (
+						<Title order={2} ta="center">
+							Reserva concluída
+						</Title>
+					)}
+				</Panel>
+			)}
 		</Stepper>
 	);
 }

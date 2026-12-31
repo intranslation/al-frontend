@@ -1,20 +1,20 @@
-import { Text, Title } from "@mantine/core";
-import { Link } from "@tanstack/react-router";
-import { useOwnedCalendarsRetrieve } from "#/core/api/custom/calendars/api";
+import { Text } from "@mantine/core";
+import { useCalendarsRead } from "#/core/api/generated";
 import { ErrorState } from "#/core/components/error-state";
 import { LoadingState } from "#/core/components/loading-state";
-import { Panel } from "#/core/components/panel";
+import { CalendarHeading } from "#/features/calendars/components/calendar-heading";
 import { CalendarMonth } from "#/features/calendars/components/calendar-month";
 import { ExtrasSection } from "#/features/calendars/components/extras-section";
 
 export function CalendarDetails({ calendarId }: { calendarId: number }) {
-	const calendar = useOwnedCalendarsRetrieve(calendarId);
+	const calendar = useCalendarsRead(String(calendarId));
 
 	return (
-		<div className="flex flex-col gap-4">
-			<Link to="/calendars" className="self-start hover:underline">
-				← Voltar para os calendários
-			</Link>
+		<div className="flex flex-1 flex-col gap-8 pt-4 sm:pt-0">
+			{/* Phones show it in the header instead. */}
+			<div className="hidden sm:block">
+				<CalendarHeading calendarId={calendarId} />
+			</div>
 
 			{calendar.isPending && <LoadingState label="Carregando calendário" />}
 			{calendar.isError &&
@@ -30,13 +30,8 @@ export function CalendarDetails({ calendarId }: { calendarId: number }) {
 				))}
 			{calendar.data && (
 				<>
-					<Title order={1} className="break-words">
-						{calendar.data.name}
-					</Title>
-					<Panel flat>
-						<CalendarMonth calendar={calendar.data} />
-					</Panel>
-					<ExtrasSection calendarId={calendarId} />
+					<CalendarMonth calendar={calendar.data} />
+					<ExtrasSection calendarId={String(calendarId)} />
 				</>
 			)}
 		</div>

@@ -1,6 +1,6 @@
 import { Text } from "@mantine/core";
-import { useOwnedCalendarsDestroy } from "#/core/api/custom/calendars/api";
-import type { OwnedCalendar } from "#/core/api/custom/calendars/types";
+import { useCalendarsDelete } from "#/core/api/custom/calendars/api";
+import type { CalendarSummary } from "#/core/api/custom/calendars/types";
 import { Button } from "#/core/components/button";
 import { ErrorMessage } from "#/core/components/error-message";
 
@@ -8,11 +8,11 @@ export function DeleteCalendar({
 	calendar,
 	onClose,
 }: {
-	calendar: OwnedCalendar;
+	calendar: CalendarSummary;
 	onClose: () => void;
 }) {
-	const destroy = useOwnedCalendarsDestroy();
-	const { name, bookings_count: count } = calendar;
+	const destroy = useCalendarsDelete();
+	const { name, upcoming_bookings: count } = calendar;
 
 	return (
 		<div className="flex flex-col gap-4">
@@ -26,8 +26,8 @@ export function DeleteCalendar({
 			</Text>
 			{count > 0 && (
 				<Text>
-					Ele tem {count} {count === 1 ? "agendamento" : "agendamentos"} de
-					clientes.
+					Ele tem {count}{" "}
+					{count === 1 ? "próximo agendamento" : "próximos agendamentos"}.
 				</Text>
 			)}
 			<div className="flex justify-end gap-2">
@@ -37,7 +37,12 @@ export function DeleteCalendar({
 				<Button
 					variant="danger"
 					loading={destroy.isPending}
-					onClick={() => destroy.mutate(calendar.id, { onSuccess: onClose })}
+					onClick={() =>
+						destroy.mutate(
+							{ calendarId: String(calendar.id) },
+							{ onSuccess: onClose },
+						)
+					}
 				>
 					Excluir calendário
 				</Button>

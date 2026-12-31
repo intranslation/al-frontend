@@ -1,8 +1,8 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { HttpResponse, http } from "msw/http";
 import { expect, test, vi } from "vitest";
-import type { Extra } from "#/core/api/custom/calendars/types";
 import { server } from "#/core/api/custom/server";
+import type { Additional } from "#/core/api/generated/models";
 import { TestProviders } from "#/core/testing/providers";
 import { useExtraForm } from "#/features/calendars/hooks/use-extra-form";
 
@@ -10,7 +10,7 @@ const disabledExtra = {
 	id: 5,
 	name: "Barba",
 	description: "Com toalha quente",
-	price_cents: 3000,
+	price: "30.00",
 	is_enabled: false,
 };
 
@@ -18,39 +18,42 @@ function setup({
 	extra,
 	status = 200,
 }: {
-	extra?: Extra;
+	extra?: Additional;
 	status?: number;
 } = {}) {
 	const sent = vi.fn();
 	const onSuccess = vi.fn();
 	server.use(
-		http.all("/api/calendars/7/extras/*", async ({ request }) => {
+		http.all("/api/calendars/7/additionals/*", async ({ request }) => {
 			const path = new URL(request.url).pathname;
 			sent(request.method, path, await request.json());
 			return HttpResponse.json({}, { status });
 		}),
 	);
 	const { result } = renderHook(
-		() => useExtraForm({ calendarId: 7, extra, onSuccess }),
+		() => useExtraForm({ calendarId: "7", extra, onSuccess }),
 		{ wrapper: TestProviders },
 	);
 	return { form: result, sent, onSuccess };
 }
 
-test.each([3500, 0])("adds an enabled extra of %i cents", async (price) => {
+test.each([
+	[3550, "35.50"],
+	[0, "0.00"],
+])("adds an extra of %i cents as %s", async (cents, price) => {
 	const { form, sent, onSuccess } = setup();
 
 	act(() => {
 		form.current.setValue("name", " Barba ");
-		form.current.setValue("price", price);
+		form.current.setValue("price", cents);
 	});
 	act(() => form.current.submit());
 
 	await waitFor(() => expect(onSuccess).toHaveBeenCalledOnce());
 	expect(sent).toHaveBeenCalledExactlyOnceWith(
 		"POST",
-		"/api/calendars/7/extras/",
-		{ name: "Barba", description: "", price_cents: price, is_enabled: true },
+		"/api/calendars/7/additionals/",
+		{ name: "Barba", description: "", price },
 	);
 });
 
@@ -62,13 +65,12 @@ test("edits an extra without enabling it", async () => {
 
 	await waitFor(() => expect(onSuccess).toHaveBeenCalledOnce());
 	expect(sent).toHaveBeenCalledExactlyOnceWith(
-		"PUT",
-		"/api/calendars/7/extras/5/",
+		"PATCH",
+		"/api/calendars/7/additionals/5/",
 		{
 			name: "Barba",
 			description: "Com navalha",
-			price_cents: 3000,
-			is_enabled: false,
+			price: "30.00",
 		},
 	);
 });

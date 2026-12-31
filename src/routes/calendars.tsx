@@ -1,24 +1,31 @@
 import { createFileRoute, Navigate, Outlet } from "@tanstack/react-router";
-import { AppHeader } from "#/core/components/app-header";
-import { useUserType } from "#/core/stores/user-type";
+import { ErrorState } from "#/core/components/error-state";
+import { LoadingState } from "#/core/components/loading-state";
+import { useSession } from "#/core/hooks/use-session";
 
-/** Wraps every page under /calendars, which are all for owners only. */
+/**
+ * Wraps every page under /calendars, which are all for owners only. It only
+ * decides what the screen shows: the API must check who can do what.
+ */
 export const Route = createFileRoute("/calendars")({
-	// The user type is saved in the browser, so the server can't know it.
 	ssr: false,
-	component: OwnerLayout,
+	component: OwnerOnly,
 });
 
-function OwnerLayout() {
-	const isOwner = useUserType(({ userType }) => userType === "owner");
-	if (!isOwner) return <Navigate to="/calendar" replace />;
+function OwnerOnly() {
+	const { user, isPending, isError, refetch } = useSession();
 
-	return (
-		<div className="flex min-h-screen flex-col bg-gray-100">
-			<AppHeader />
-			<main className="mx-auto w-full max-w-3xl p-2 sm:p-4">
-				<Outlet />
-			</main>
-		</div>
-	);
+	if (isPending) return <LoadingState label="Carregando" />;
+	if (isError) {
+		return (
+			<ErrorState
+				message="Não foi possível verificar sua conta"
+				onRetry={refetch}
+			/>
+		);
+	}
+	if (!user) return <Navigate to="/login" replace />;
+	if (!user.is_owner) return <Navigate to="/calendar" replace />;
+
+	return <Outlet />;
 }

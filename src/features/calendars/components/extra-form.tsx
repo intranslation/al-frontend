@@ -1,4 +1,4 @@
-import type { Extra } from "#/core/api/custom/calendars/types";
+import type { Additional } from "#/core/api/generated/models";
 import { Button } from "#/core/components/button";
 import { ErrorMessage } from "#/core/components/error-message";
 import { TextArea } from "#/core/components/text-area";
@@ -11,9 +11,9 @@ export function ExtraForm({
 	extra,
 	onClose,
 }: {
-	calendarId: number;
+	calendarId: string;
 	/** Leave it out to add a new one. */
-	extra?: Extra;
+	extra?: Additional;
 	onClose: () => void;
 }) {
 	const { values, errors, setValue, submit, isPending, failure } = useExtraForm(

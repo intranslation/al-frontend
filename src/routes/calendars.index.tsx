@@ -1,6 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CalendarList } from "#/features/calendars/components/calendar-list";
+import { AppLayout } from "#/core/components/app-layout";
+import { CalendarList } from "#/features/calendars/pages/calendar-list";
 
 export const Route = createFileRoute("/calendars/")({
-	component: CalendarList,
+	component: CalendarsPage,
 });
+
+function CalendarsPage() {
+	return (
+		<AppLayout>
+			<CalendarList />
+		</AppLayout>
+	);
+}

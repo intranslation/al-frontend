@@ -33,7 +33,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 			},
 			{
 				rel: "stylesheet",
-				href: "https://fonts.googleapis.com/css2?family=Open+Sans:wght@400..700&display=swap",
+				href: "https://fonts.googleapis.com/css2?family=Open+Sans:wght@300..800&display=swap",
 			},
 			{ rel: "stylesheet", href: appCss },
 		],
@@ -48,7 +48,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				<ColorSchemeScript />
 				<HeadContent />
 			</head>
-			<body>
+			<body className="bg-(--mantine-color-gray-1)">
 				<MantineProvider theme={theme}>{children}</MantineProvider>
 				<Scripts />
 			</body>

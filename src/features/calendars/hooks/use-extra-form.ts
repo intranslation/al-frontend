@@ -1,9 +1,11 @@
+import { useReloadCalendars } from "#/core/api/custom/calendars/api";
 import {
-	useExtrasCreate,
-	useExtrasUpdate,
-} from "#/core/api/custom/calendars/api";
-import type { Extra } from "#/core/api/custom/calendars/types";
+	useCalendarsAdditionalsCreate,
+	useCalendarsAdditionalsPartialUpdate,
+} from "#/core/api/generated";
+import type { Additional } from "#/core/api/generated/models";
 import { type FormErrors, useForm } from "#/core/hooks/use-form";
+import { toApiPrice, toCents } from "#/features/calendars/price";
 
 interface ExtraValues {
 	name: string;
@@ -34,29 +36,34 @@ export function useExtraForm({
 	extra,
 	onSuccess,
 }: {
-	calendarId: number;
-	extra?: Extra;
+	calendarId: string;
+	extra?: Additional;
 	onSuccess: () => void;
 }) {
-	const create = useExtrasCreate(calendarId);
-	const update = useExtrasUpdate(calendarId);
+	const mutation = { onSuccess: useReloadCalendars() };
+	const create = useCalendarsAdditionalsCreate({ mutation });
+	const update = useCalendarsAdditionalsPartialUpdate({ mutation });
 
 	const form = useForm<ExtraValues>({
 		initialValues: {
 			name: extra?.name ?? "",
 			description: extra?.description ?? "",
-			price: extra?.price_cents ?? null,
+			price: extra ? toCents(extra.price) : null,
 		},
 		validate,
 		onSubmit: ({ name, description, price }) => {
 			if (price === null) return;
-			const input = {
+			const data = {
 				name: name.trim(),
 				description: description.trim(),
-				price_cents: price,
+				price: toApiPrice(price),
 			};
-			if (extra) update.mutate({ ...extra, ...input }, { onSuccess });
-			else create.mutate({ ...input, is_enabled: true }, { onSuccess });
+			if (extra) {
+				const additionalId = String(extra.id);
+				update.mutate({ calendarId, additionalId, data }, { onSuccess });
+			} else {
+				create.mutate({ calendarId, data }, { onSuccess });
+			}
 		},
 	});
 

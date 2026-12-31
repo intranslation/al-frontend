@@ -5,7 +5,7 @@ import { HttpResponse, http } from "msw/http";
 import { expect, test } from "vitest";
 import { server } from "#/core/api/custom/server";
 import { renderWithProviders } from "#/core/testing/render";
-import { BookingFlow } from "#/features/booking/components/booking-flow";
+import { BookingFlow } from "#/features/booking/pages/booking-flow";
 
 const url = "/api/bookings/booked-days/";
 // Next month, so every day is in the future and on the same screen.
