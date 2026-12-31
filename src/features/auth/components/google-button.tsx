@@ -1,23 +1,19 @@
-import { useAuthGoogle } from "#/core/api/custom/auth/api";
 import { Button } from "#/core/components/button";
 import { ErrorMessage } from "#/core/components/error-message";
+import { useGoogleLogin } from "#/features/auth/hooks/use-google-login";
 
-export function GoogleButton({ onSuccess }: { onSuccess: () => void }) {
-	const google = useAuthGoogle();
+export function GoogleButton({ returnError }: { returnError?: string }) {
+	const { login, isPending, failure } = useGoogleLogin(returnError);
 
 	return (
 		<div className="flex flex-col gap-4">
-			{google.isError && (
-				<ErrorMessage>
-					Não foi possível entrar com o Google. Tente novamente.
-				</ErrorMessage>
-			)}
+			{failure && <ErrorMessage>{failure}</ErrorMessage>}
 			<Button
 				variant="secondary"
 				fullWidth
 				icon={<GoogleIcon />}
-				loading={google.isPending}
-				onClick={() => google.mutate(undefined, { onSuccess })}
+				loading={isPending}
+				onClick={login}
 			>
 				Continuar com o Google
 			</Button>

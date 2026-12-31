@@ -1,12 +1,18 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { expect, test, vi } from "vitest";
+import { fireEvent, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { useSession } from "#/core/hooks/use-session";
 import { renderWithProviders } from "#/core/testing/render";
-import { AuthPanel } from "#/features/auth/components/auth-panel";
+import { AuthPanel } from "#/features/auth/pages/auth-panel";
 
-function setup() {
-	const onSuccess = vi.fn();
-	renderWithProviders(<AuthPanel onSuccess={onSuccess} />);
-	return onSuccess;
+// Google only has a fake login with the mocks on, whatever `.env.local` says.
+beforeEach(() => vi.stubEnv("VITE_API_MOCKS", "true"));
+afterEach(() => vi.unstubAllEnvs());
+// The fake login lives here.
+afterEach(() => localStorage.clear());
+
+function Page() {
+	const { user } = useSession();
+	return user ? `Olá, ${user.display}` : <AuthPanel />;
 }
 
 const openRegister = () =>
@@ -17,13 +23,13 @@ function form(name: string) {
 	return {
 		fill: (label: string, value: string) =>
 			fireEvent.change(inside.getByLabelText(label), { target: { value } }),
-		check: () => fireEvent.click(inside.getByRole("checkbox")),
+		check: (label: RegExp) => fireEvent.click(inside.getByLabelText(label)),
 		submit: () => fireEvent.click(inside.getByRole("button", { name })),
 	};
 }
 
 test("logs in after correcting a wrong password", async () => {
-	const onSuccess = setup();
+	renderWithProviders(<Page />);
 	const login = form("Entrar");
 
 	login.fill("E-mail", "ana@example.com");
@@ -35,17 +41,17 @@ test("logs in after correcting a wrong password", async () => {
 
 	login.fill("Senha", "folhinha123");
 	login.submit();
-	await waitFor(() => expect(onSuccess).toHaveBeenCalledOnce());
+	expect(await screen.findByText("Olá, Ana Souza")).toBeDefined();
 });
 
 test("creates an account after fixing the errors", async () => {
-	const onSuccess = setup();
+	renderWithProviders(<Page />);
 	openRegister();
 	const register = form("Criar conta");
 
-	register.fill("Nome", "Bia Lima");
+	register.fill("Nome", "Bia");
+	register.fill("Sobrenome", "Lima");
 	register.fill("E-mail", "bia@example.com");
-	register.fill("Telefone", "11912345678");
 	register.fill("Senha", "folhinha123");
 	register.fill("Confirmar senha", "outra");
 	register.submit();
@@ -54,20 +60,19 @@ test("creates an account after fixing the errors", async () => {
 	expect(
 		screen.getByText("É preciso concordar para criar a conta"),
 	).toBeDefined();
-	expect(screen.getByDisplayValue("(11) 91234-5678")).toBeDefined();
 
 	register.fill("Confirmar senha", "folhinha123");
-	register.check();
+	register.check(/^Concordo/);
 	register.submit();
-	await waitFor(() => expect(onSuccess).toHaveBeenCalledOnce());
+	expect(await screen.findByText("Olá, Bia Lima")).toBeDefined();
 });
 
 test("logs in with Google", async () => {
-	const onSuccess = setup();
+	renderWithProviders(<Page />);
 
 	fireEvent.click(
 		screen.getByRole("button", { name: "Continuar com o Google" }),
 	);
 
-	await waitFor(() => expect(onSuccess).toHaveBeenCalledOnce());
+	expect(await screen.findByText("Olá, Ana Souza")).toBeDefined();
 });

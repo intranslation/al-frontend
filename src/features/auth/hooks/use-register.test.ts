@@ -5,64 +5,74 @@ import { server } from "#/core/api/custom/server";
 import { TestProviders } from "#/core/testing/providers";
 import { useRegister } from "#/features/auth/hooks/use-register";
 
-const url = "/api/auth/register/";
+const url = "/_allauth/browser/v1/auth/signup";
 const valid = {
-	name: "Bia Lima",
+	firstName: "Bia ",
+	lastName: "Lima",
 	email: "bia@example.com",
-	phone: "(11) 91234-5678",
 	password: "folhinha123",
 	passwordConfirmation: "folhinha123",
+	emailConsent: true,
 	dataConsent: true,
 };
 
 function setup(changes: Partial<typeof valid> = {}) {
-	const onSuccess = vi.fn();
-	const { result } = renderHook(() => useRegister({ onSuccess }), {
+	const { result } = renderHook(() => useRegister(), {
 		wrapper: TestProviders,
 	});
 	const { setValue } = result.current;
 	const values = { ...valid, ...changes };
 	act(() => {
-		setValue("name", values.name);
+		setValue("firstName", values.firstName);
+		setValue("lastName", values.lastName);
 		setValue("email", values.email);
-		setValue("phone", values.phone);
 		setValue("password", values.password);
 		setValue("passwordConfirmation", values.passwordConfirmation);
+		setValue("emailConsent", values.emailConsent);
 		setValue("dataConsent", values.dataConsent);
 	});
 	act(() => result.current.submit());
-	return { register: result, onSuccess };
+	return result;
 }
 
-test("sends the account with only the digits of the phone", async () => {
+test.each([
+	true,
+	false,
+])("sends the account, with e-mail consent %s", async (emailConsent) => {
 	const sent = vi.fn();
 	server.use(
 		http.post(url, async ({ request }) => {
 			sent(await request.json());
-			return HttpResponse.json({}, { status: 201 });
+			return HttpResponse.json({});
 		}),
 	);
 
-	const { onSuccess } = setup();
+	setup({ emailConsent });
 
-	await waitFor(() => expect(onSuccess).toHaveBeenCalledOnce());
+	await waitFor(() => expect(sent).toHaveBeenCalled());
 	expect(sent).toHaveBeenCalledExactlyOnceWith({
-		name: "Bia Lima",
+		first_name: "Bia",
+		last_name: "Lima",
 		email: "bia@example.com",
-		phone: "11912345678",
 		password: "folhinha123",
 		data_consent: true,
+		email_consent: emailConsent,
 	});
 });
 
 test.each([
-	["name", { name: " " }, "Informe seu nome"],
+	["firstName", { firstName: " " }, "Informe seu nome"],
+	["lastName", { lastName: " " }, "Informe seu sobrenome"],
 	["email", { email: "bia" }, "Informe um e-mail válido"],
-	["phone", { phone: "91234-5678" }, "Informe um telefone com DDD"],
 	[
 		"password",
 		{ password: "1234567", passwordConfirmation: "1234567" },
 		"A senha precisa ter pelo menos 8 caracteres",
+	],
+	[
+		"password",
+		{ password: "bia12345", passwordConfirmation: "bia12345" },
+		"A senha é muito parecida com seu nome ou e-mail",
 	],
 	[
 		"passwordConfirmation",
@@ -75,33 +85,65 @@ test.each([
 		"É preciso concordar para criar a conta",
 	],
 ] as const)("rejects an invalid %s", (field, changes, message) => {
-	const { register, onSuccess } = setup(changes);
+	const register = setup(changes);
 
 	expect(register.current.errors).toEqual({ [field]: message });
 	expect(register.current.isPending).toBe(false);
-	expect(onSuccess).not.toHaveBeenCalled();
 });
 
-test("points to the e-mail when it already has an account", async () => {
-	server.use(http.post(url, () => new HttpResponse(null, { status: 409 })));
+test.each([
+	["email", "email_taken", "Este e-mail já tem uma conta"],
+	["email", "invalid", "Informe um e-mail válido"],
+	[
+		"password",
+		"password_too_common",
+		"Esta senha é muito comum. Escolha outra",
+	],
+	["password", "other", "Escolha uma senha mais difícil de adivinhar"],
+])("points to the %s refused as %s", async (param, code, message) => {
+	const errors = [{ param, code, message: "In English" }];
+	server.use(
+		http.post(url, () => HttpResponse.json({ errors }, { status: 400 })),
+	);
 
-	const { register, onSuccess } = setup();
+	const register = setup();
 
 	await waitFor(() =>
-		expect(register.current.errors.email).toBe("Este e-mail já tem uma conta"),
+		expect(register.current.errors).toEqual({ [param]: message }),
 	);
 	expect(register.current.failure).toBeNull();
-	expect(onSuccess).not.toHaveBeenCalled();
+});
+
+test("says when the e-mail must be confirmed", async () => {
+	const data = { flows: [{ id: "verify_email", is_pending: true }] };
+	server.use(
+		http.post(url, () => HttpResponse.json({ data }, { status: 401 })),
+	);
+
+	const register = setup();
+
+	await waitFor(() => expect(register.current.needsConfirmation).toBe(true));
+	expect(register.current.failure).toBeNull();
 });
 
 test("explains when the server fails", async () => {
 	server.use(http.post(url, () => new HttpResponse(null, { status: 500 })));
 
-	const { register } = setup();
+	const register = setup();
 
 	await waitFor(() =>
 		expect(register.current.failure).toBe(
 			"Não foi possível criar a conta. Tente novamente.",
 		),
 	);
+});
+
+test("says which password rules are met", () => {
+	const register = setup({ password: "12345678" });
+
+	expect(register.current.passwordRules.map(({ isMet }) => isMet)).toEqual([
+		true,
+		false,
+		true,
+	]);
 });

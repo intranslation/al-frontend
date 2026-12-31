@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { formatPhone } from "#/features/auth/phone";
+import { formatPhone, fromApiPhone, toApiPhone } from "#/features/auth/phone";
 
 test.each([
 	["", ""],
@@ -12,4 +12,12 @@ test.each([
 	["(11) ", "11"],
 ])("formats %j as %j", (typed, formatted) => {
 	expect(formatPhone(typed)).toBe(formatted);
+});
+
+test("adds the country code for the API, and hides it in the forms", () => {
+	expect(toApiPhone("(11) 91234-5678")).toBe("+5511912345678");
+	expect(fromApiPhone("+5511912345678")).toBe("(11) 91234-5678");
+	// Area code 55 is not the country code.
+	expect(fromApiPhone("+5555912345678")).toBe("(55) 91234-5678");
+	expect(fromApiPhone("")).toBe("");
 });

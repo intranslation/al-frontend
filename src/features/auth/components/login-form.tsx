@@ -3,10 +3,8 @@ import { ErrorMessage } from "#/core/components/error-message";
 import { TextField } from "#/core/components/text-field";
 import { useLogin } from "#/features/auth/hooks/use-login";
 
-export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
-	const { values, errors, setValue, submit, isPending, failure } = useLogin({
-		onSuccess,
-	});
+export function LoginForm() {
+	const { values, errors, setValue, submit, isPending, failure } = useLogin();
 
 	return (
 		<form

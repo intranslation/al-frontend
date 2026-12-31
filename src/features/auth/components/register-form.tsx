@@ -1,17 +1,23 @@
+import { Text } from "@mantine/core";
 import { Button } from "#/core/components/button";
 import { Checkbox } from "#/core/components/checkbox";
 import { ErrorMessage } from "#/core/components/error-message";
 import { TextField } from "#/core/components/text-field";
-import {
-	minPasswordLength,
-	useRegister,
-} from "#/features/auth/hooks/use-register";
-import { formatPhone } from "#/features/auth/phone";
+import { NewPasswordField } from "#/features/auth/components/new-password-field";
+import { useRegister } from "#/features/auth/hooks/use-register";
 
-export function RegisterForm({ onSuccess }: { onSuccess: () => void }) {
-	const { values, errors, setValue, submit, isPending, failure } = useRegister({
-		onSuccess,
-	});
+export function RegisterForm() {
+	const register = useRegister();
+	const { values, errors, setValue, submit, isPending, failure } = register;
+
+	if (register.needsConfirmation) {
+		return (
+			<Text role="status">
+				Conta criada! Enviamos um link para <strong>{values.email}</strong>.
+				Abra-o para confirmar seu e-mail, e depois entre.
+			</Text>
+		);
+	}
 
 	return (
 		<form
@@ -24,13 +30,22 @@ export function RegisterForm({ onSuccess }: { onSuccess: () => void }) {
 			}}
 		>
 			{failure && <ErrorMessage>{failure}</ErrorMessage>}
-			<TextField
-				label="Nome"
-				autoComplete="name"
-				value={values.name}
-				onChange={(value) => setValue("name", value)}
-				error={errors.name}
-			/>
+			<div className="grid gap-4 sm:grid-cols-2">
+				<TextField
+					label="Nome"
+					autoComplete="given-name"
+					value={values.firstName}
+					onChange={(value) => setValue("firstName", value)}
+					error={errors.firstName}
+				/>
+				<TextField
+					label="Sobrenome"
+					autoComplete="family-name"
+					value={values.lastName}
+					onChange={(value) => setValue("lastName", value)}
+					error={errors.lastName}
+				/>
+			</div>
 			<TextField
 				type="email"
 				label="E-mail"
@@ -39,22 +54,12 @@ export function RegisterForm({ onSuccess }: { onSuccess: () => void }) {
 				onChange={(value) => setValue("email", value)}
 				error={errors.email}
 			/>
-			<TextField
-				type="tel"
-				label="Telefone"
-				autoComplete="tel-national"
-				value={values.phone}
-				onChange={(value) => setValue("phone", formatPhone(value))}
-				error={errors.phone}
-			/>
-			<TextField
-				type="password"
+			<NewPasswordField
 				label="Senha"
-				description={`Pelo menos ${minPasswordLength} caracteres`}
-				autoComplete="new-password"
 				value={values.password}
 				onChange={(value) => setValue("password", value)}
 				error={errors.password}
+				rules={register.passwordRules}
 			/>
 			<TextField
 				type="password"
@@ -63,6 +68,11 @@ export function RegisterForm({ onSuccess }: { onSuccess: () => void }) {
 				value={values.passwordConfirmation}
 				onChange={(value) => setValue("passwordConfirmation", value)}
 				error={errors.passwordConfirmation}
+			/>
+			<Checkbox
+				label="Quero receber novidades da folhinha por e-mail"
+				checked={values.emailConsent}
+				onChange={(checked) => setValue("emailConsent", checked)}
 			/>
 			<Checkbox
 				label="Concordo com o uso dos meus dados pessoais para criar e gerenciar minha conta"

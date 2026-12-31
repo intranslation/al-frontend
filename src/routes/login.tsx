@@ -1,21 +1,26 @@
-import { Title } from "@mantine/core";
-import { createFileRoute } from "@tanstack/react-router";
-import { Logo } from "#/core/components/logo";
-import { AuthPanel } from "#/features/auth/components/auth-panel";
+import { createFileRoute, Navigate } from "@tanstack/react-router";
+import { useSession } from "#/core/hooks/use-session";
+import { AuthLayout } from "#/features/auth/layouts/auth-layout";
+import { AuthPanel } from "#/features/auth/pages/auth-panel";
 
-export const Route = createFileRoute("/login")({ component: LoginPage });
+export const Route = createFileRoute("/login")({
+	// The API adds it when coming back from Google didn't work.
+	validateSearch: ({ error }: Record<string, unknown>): { error?: string } =>
+		typeof error === "string" ? { error } : {},
+	component: LoginPage,
+});
 
 function LoginPage() {
-	const navigate = Route.useNavigate();
+	const { user } = useSession();
+	const { error } = Route.useSearch();
+	// Also what happens right after a login, which changes the session.
+	if (user) {
+		return <Navigate to={user.is_owner ? "/calendars" : "/calendar"} replace />;
+	}
 
 	return (
-		<main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-gray-100 p-2 sm:p-4">
-			<Title order={1}>
-				<Logo />
-			</Title>
-			<div className="w-full max-w-md">
-				<AuthPanel onSuccess={() => navigate({ to: "/calendar" })} />
-			</div>
-		</main>
+		<AuthLayout>
+			<AuthPanel googleError={error} />
+		</AuthLayout>
 	);
 }

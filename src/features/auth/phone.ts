@@ -14,3 +14,9 @@ export function formatPhone(phone: string) {
 	const split = number.length === 9 ? 5 : 4;
 	return `(${area}) ${number.slice(0, split)}-${number.slice(split)}`;
 }
+
+/** The API keeps the country code, which the forms don't show. */
+export const toApiPhone = (phone: string) => `+55${phoneDigits(phone)}`;
+
+export const fromApiPhone = (phone: string) =>
+	formatPhone(phone.replace(/^\+55/, ""));
