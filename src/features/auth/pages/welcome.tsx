@@ -1,5 +1,6 @@
-import { List, Text, ThemeIcon, Title } from "@mantine/core";
+import { List, Text, Title } from "@mantine/core";
 import { Button } from "#/core/components/button";
+import { CheckIcon } from "#/core/components/check-icon";
 import { CheckboxCard } from "#/core/components/checkbox-card";
 import { ErrorMessage } from "#/core/components/error-message";
 import { Panel } from "#/core/components/panel";
@@ -83,24 +84,5 @@ export function Welcome() {
 				)}
 			</Panel>
 		</Stepper>
-	);
-}
-
-function CheckIcon() {
-	return (
-		<ThemeIcon size={24} radius="xl">
-			<svg
-				aria-hidden="true"
-				viewBox="0 0 24 24"
-				className="size-3.5"
-				fill="none"
-				stroke="currentColor"
-				strokeWidth="3"
-				strokeLinecap="round"
-				strokeLinejoin="round"
-			>
-				<path d="M5 13l4 4L19 7" />
-			</svg>
-		</ThemeIcon>
 	);
 }

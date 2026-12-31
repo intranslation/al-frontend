@@ -205,6 +205,34 @@
 					}
 				}
 			}
+		},
+		{
+			"includes": ["**/src/features/home/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": ["../**"],
+										"message": "Use the #/ alias instead of a parent-relative import."
+									},
+									{
+										"group": ["#/features/**", "!#/features/home/**"],
+										"message": "Features can't import each other. Combine them in a route or move shared code to core/."
+									},
+									{
+										"group": ["#/routes/**", "#/router"],
+										"message": "Features can only import from themselves and core/."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
 		}
 	],
 	"javascript": {

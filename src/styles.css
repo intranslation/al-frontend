@@ -8,3 +8,23 @@
 @theme inline {
 	--font-sans: var(--mantine-font-family);
 }
+
+/* The calendar of the home page. Each one ends in the element's own look. */
+@theme {
+	--animate-book: book 450ms ease-out backwards;
+	--animate-arrive: arrive 500ms ease-out backwards;
+
+	@keyframes book {
+		from {
+			background: var(--mantine-color-gray-1);
+			transform: scale(0.8);
+		}
+	}
+
+	@keyframes arrive {
+		from {
+			opacity: 0;
+			transform: translateY(1rem);
+		}
+	}
+}

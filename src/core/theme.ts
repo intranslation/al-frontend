@@ -78,7 +78,13 @@ export const theme = createTheme({
 		},
 	},
 	// Mantine uses "md" for the page's text, and "sm" for fields and buttons.
-	fontSizes: { sm: normalText, md: normalText },
+	// "hero" and "section" are only for the titles of the home page. They grow with the screen.
+	fontSizes: {
+		sm: normalText,
+		md: normalText,
+		hero: "clamp(2.5rem, 5vw, 3.75rem)",
+		section: "clamp(1.75rem, 3vw, 2.25rem)",
+	},
 	colors: { forest, sage, clay, gray },
 	primaryColor: "forest",
 	// Dark enough for white text to be easy to read on it.

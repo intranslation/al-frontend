@@ -59,7 +59,7 @@ lefthook runs `check`, `typecheck` and `test` in parallel before every `git push
 ### Styling and UI
 - UI primitives live in `src/core/components/` and handle UI logic only. They are built on Mantine. Features use them instead of importing Mantine directly, except for `Title` and `Text`.
 - Theme colors live in the Mantine theme, `src/core/theme.ts`. The primary color is forest green, for a nature look, with sage (soft green, `sage` 5 with `forest` 9 text) for small green things and clay (burnt orange) as a rare accent. Don't hard-code brand colors.
-- Use Mantine's `Title` and `Text` for text, not Tailwind font classes. Fonts and sizes come from the theme: Open Sans for everything, with titles at weight 400. Sizes: normal text 15px, `h1` and `h2` 24px, `h3` (card names) 18px. Calendars are 16px.
+- Use Mantine's `Title` and `Text` for text, not Tailwind font classes. Fonts and sizes come from the theme: Open Sans for everything, with titles at weight 400. Sizes: normal text 15px, `h1` and `h2` 24px, `h3` (card names) 18px. Calendars are 16px. Only the home page, which presents the app to visitors, has bigger and bolder titles (`fz="hero"` and `fz="section"`).
 - **[TBD]** How Mantine and Tailwind share the rest of the work.
 
 ### Data and state
