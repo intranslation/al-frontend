@@ -1,19 +1,20 @@
 import type { ReactNode } from "react";
 
-/** White card that groups related content. */
+const colors = {
+	white: "bg-white",
+	transparent: "bg-transparent",
+	green: "bg-(--mantine-primary-color-filled) text-white",
+};
+
+/** Card that groups related content. */
 export function Panel({
 	children,
-	flat,
+	color = "white",
 }: {
 	children: ReactNode;
-	/** Rounder and without a shadow. */
-	flat?: boolean;
+	color?: keyof typeof colors;
 }) {
 	return (
-		<div
-			className={`bg-white p-2 sm:p-6 ${flat ? "rounded-3xl" : "rounded-2xl shadow-lg"}`}
-		>
-			{children}
-		</div>
+		<div className={`rounded-3xl p-2 sm:p-4 ${colors[color]}`}>{children}</div>
 	);
 }

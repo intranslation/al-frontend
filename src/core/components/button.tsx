@@ -1,23 +1,29 @@
 import { Button as MantineButton } from "@mantine/core";
 import type { ReactNode } from "react";
 
+const colors = {
+	primary: undefined,
+	secondary: undefined,
+	danger: "red",
+	accent: "clay",
+};
+
 export function Button({
 	children,
 	onClick,
 	type = "button",
 	variant = "primary",
+	size = "sm",
 	icon,
-	label,
 	fullWidth,
 	loading,
 }: {
 	children: ReactNode;
 	onClick?: () => void;
 	type?: "button" | "submit";
-	variant?: "primary" | "secondary" | "danger";
+	variant?: "primary" | "secondary" | "danger" | "accent";
+	size?: "xs" | "sm";
 	icon?: ReactNode;
-	/** For screen readers, when the text alone isn't clear, as in a list. */
-	label?: string;
 	fullWidth?: boolean;
 	loading?: boolean;
 }) {
@@ -26,8 +32,8 @@ export function Button({
 			type={type}
 			onClick={onClick}
 			variant={variant === "secondary" ? "default" : "filled"}
-			color={variant === "danger" ? "red" : undefined}
-			aria-label={label}
+			color={colors[variant]}
+			size={size}
 			leftSection={icon}
 			fullWidth={fullWidth}
 			loading={loading}

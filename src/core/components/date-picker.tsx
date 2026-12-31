@@ -1,16 +1,11 @@
 import { DatePicker as MantineDatePicker } from "@mantine/dates";
 import dayjs from "dayjs";
-import "dayjs/locale/pt-br";
-import { calendarText } from "#/core/components/calendar-text";
-
-// A diagonal line from corner to corner, over a grey background.
-const markedDayStyle = {
-	background:
-		"linear-gradient(to top right, transparent calc(50% - 1px), var(--mantine-color-gray-6) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)), var(--mantine-color-gray-2)",
-	color: "var(--mantine-color-gray-6)",
-	// Mantine fades disabled days, which would fade the line too.
-	opacity: 1,
-};
+import {
+	calendarProps,
+	type DayLook,
+	dayStyle,
+	withoutHeader,
+} from "#/core/components/calendar-look";
 
 /** Lets the user pick several days. Days are "YYYY-MM-DD". */
 export function DatePicker({
@@ -21,8 +16,9 @@ export function DatePicker({
 	markedDays = [],
 	markedLabel,
 	isDayDisabled,
-	selectedColor,
-	size = "lg",
+	month,
+	onMonthChange,
+	selectedLook = "strong",
 }: {
 	value: string[];
 	onChange: (days: string[]) => void;
@@ -33,10 +29,19 @@ export function DatePicker({
 	/** What a marked day means, for screen readers. */
 	markedLabel?: string;
 	isDayDisabled?: (day: string) => boolean;
+	/** With `onMonthChange`, hides the header. Show a `MonthHeader` instead. */
+	month?: string;
+	onMonthChange?: (month: string) => void;
 	/** For when picking a day means something other than choosing it. */
-	selectedColor?: "red";
-	size?: "md" | "lg";
+	selectedLook?: "strong" | "dark";
 }) {
+	function lookOf(day: string): DayLook {
+		if (markedDays.includes(day)) return "striped";
+		if (value.includes(day)) return selectedLook;
+		const isOutside = day < minDate || (maxDate && day > maxDate);
+		return isOutside || isDayDisabled?.(day) ? "faded" : "plain";
+	}
+
 	return (
 		<MantineDatePicker
 			type="multiple"
@@ -45,28 +50,18 @@ export function DatePicker({
 			minDate={minDate}
 			maxDate={maxDate}
 			excludeDate={isDayDisabled}
-			getDayProps={(day) => {
-				if (markedDays.includes(day)) {
-					return {
-						disabled: true,
-						"aria-label": `${dayjs(day).locale("pt-br").format("D MMMM YYYY")}, ${markedLabel}`,
-						style: markedDayStyle,
-					};
-				}
-				if (selectedColor && value.includes(day)) {
-					return {
-						style: {
-							backgroundColor: `var(--mantine-color-${selectedColor}-filled)`,
-							color: "var(--mantine-color-white)",
-						},
-					};
-				}
-				return {};
-			}}
-			size={size}
-			styles={calendarText}
-			locale="pt-br"
-			firstDayOfWeek={0}
+			getDayProps={(day) => ({
+				style: dayStyle(day, lookOf(day)),
+				...(markedDays.includes(day) && {
+					disabled: true,
+					"aria-label": `${dayjs(day).locale("pt-br").format("D MMMM YYYY")}, ${markedLabel}`,
+				}),
+			})}
+			{...calendarProps}
+			{...(month && withoutHeader)}
+			date={month}
+			onDateChange={onMonthChange}
+			size="lg"
 			ariaLabels={{
 				previousMonth: "Mês anterior",
 				nextMonth: "Próximo mês",

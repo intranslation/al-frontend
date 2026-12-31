@@ -4,18 +4,21 @@ import { ActionIcon, Menu } from "@mantine/core";
 export function ActionMenu({
 	label,
 	actions,
+	color = "gray",
 }: {
 	/** For screen readers. */
 	label: string;
 	actions: { label: string; onClick: () => void; danger?: boolean }[];
+	/** White is for colored backgrounds. */
+	color?: "gray" | "forest" | "white";
 }) {
 	return (
 		<Menu position="bottom-end">
 			<Menu.Target>
 				<ActionIcon
 					aria-label={label}
-					variant="light"
-					color="gray"
+					variant={color === "white" ? "white" : "light"}
+					color={color === "white" ? "forest" : color}
 					radius="xl"
 					size="lg"
 				>

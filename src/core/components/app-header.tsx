@@ -1,24 +1,28 @@
-import { Text } from "@mantine/core";
 import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { Logo } from "#/core/components/logo";
 import { UserMenu } from "#/core/components/user-menu";
-import { useUserType } from "#/core/stores/user-type";
+import { useSession } from "#/core/hooks/use-session";
 
-export function AppHeader() {
-	const isOwner = useUserType(({ userType }) => userType === "owner");
+export function AppHeader({
+	mobileStart,
+}: {
+	/** On phones, takes the place of the logo. */
+	mobileStart?: ReactNode;
+}) {
+	const isOwner = useSession().user?.is_owner;
 
 	return (
-		<header className="flex items-center justify-between px-4 py-3 sm:px-6">
-			<Logo />
-			<div className="flex items-center gap-4">
-				{isOwner && (
-					<Link to="/calendars" className="hover:underline">
-						<Text component="span" fw={500}>
-							Calendários
-						</Text>
-					</Link>
-				)}
-				<UserMenu />
+		<header className="flex items-center justify-between gap-3 py-4">
+			{mobileStart && <div className="min-w-0 sm:hidden">{mobileStart}</div>}
+			<Link
+				to={isOwner ? "/calendars" : "/calendar"}
+				className={mobileStart ? "hidden sm:block" : undefined}
+			>
+				<Logo />
+			</Link>
+			<div className="shrink-0">
+				<UserMenu hideNameOnPhones={mobileStart !== undefined} />
 			</div>
 		</header>
 	);

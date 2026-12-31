@@ -17,14 +17,14 @@ export function Modal({
 		<MantineModal
 			// The modal already puts this inside a heading, so a Title would repeat it.
 			title={
-				<Text component="span" fz="h2" fw={600}>
+				<Text component="span" ff="heading" fz="h2" fw={400}>
 					{title}
 				</Text>
 			}
 			opened={opened}
 			onClose={onClose}
 			centered
-			radius="lg"
+			radius={24}
 			closeButtonProps={{ "aria-label": "Fechar" }}
 		>
 			{children}
