@@ -13,7 +13,10 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as CalendarsRouteImport } from './routes/calendars'
+import { Route as FailureRouteImport } from './routes/failure'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as PendingRouteImport } from './routes/pending'
+import { Route as SuccessRouteImport } from './routes/success'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as CalendarsIndexRouteImport } from './routes/calendars.index'
 import { Route as CalendarsCalendarIdRouteImport } from './routes/calendars.$calendarId'
@@ -39,9 +42,24 @@ const CalendarsRoute = CalendarsRouteImport.update({
   path: '/calendars',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FailureRoute = FailureRouteImport.update({
+  id: '/failure',
+  path: '/failure',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PendingRoute = PendingRouteImport.update({
+  id: '/pending',
+  path: '/pending',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SuccessRoute = SuccessRouteImport.update({
+  id: '/success',
+  path: '/success',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WelcomeRoute = WelcomeRouteImport.update({
@@ -70,7 +88,10 @@ export interface FileRoutesByFullPath {
   '/account': typeof AccountRoute
   '/calendar': typeof CalendarRoute
   '/calendars': typeof CalendarsRouteWithChildren
+  '/failure': typeof FailureRoute
   '/login': typeof LoginRoute
+  '/pending': typeof PendingRoute
+  '/success': typeof SuccessRoute
   '/welcome': typeof WelcomeRoute
   '/calendars/$calendarId': typeof CalendarsCalendarIdRoute
   '/verify-email/$key': typeof VerifyEmailKeyRoute
@@ -80,7 +101,10 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/calendar': typeof CalendarRoute
+  '/failure': typeof FailureRoute
   '/login': typeof LoginRoute
+  '/pending': typeof PendingRoute
+  '/success': typeof SuccessRoute
   '/welcome': typeof WelcomeRoute
   '/calendars/$calendarId': typeof CalendarsCalendarIdRoute
   '/verify-email/$key': typeof VerifyEmailKeyRoute
@@ -92,7 +116,10 @@ export interface FileRoutesById {
   '/account': typeof AccountRoute
   '/calendar': typeof CalendarRoute
   '/calendars': typeof CalendarsRouteWithChildren
+  '/failure': typeof FailureRoute
   '/login': typeof LoginRoute
+  '/pending': typeof PendingRoute
+  '/success': typeof SuccessRoute
   '/welcome': typeof WelcomeRoute
   '/calendars/$calendarId': typeof CalendarsCalendarIdRoute
   '/verify-email/$key': typeof VerifyEmailKeyRoute
@@ -105,7 +132,10 @@ export interface FileRouteTypes {
     | '/account'
     | '/calendar'
     | '/calendars'
+    | '/failure'
     | '/login'
+    | '/pending'
+    | '/success'
     | '/welcome'
     | '/calendars/$calendarId'
     | '/verify-email/$key'
@@ -115,7 +145,10 @@ export interface FileRouteTypes {
     | '/'
     | '/account'
     | '/calendar'
+    | '/failure'
     | '/login'
+    | '/pending'
+    | '/success'
     | '/welcome'
     | '/calendars/$calendarId'
     | '/verify-email/$key'
@@ -126,7 +159,10 @@ export interface FileRouteTypes {
     | '/account'
     | '/calendar'
     | '/calendars'
+    | '/failure'
     | '/login'
+    | '/pending'
+    | '/success'
     | '/welcome'
     | '/calendars/$calendarId'
     | '/verify-email/$key'
@@ -138,7 +174,10 @@ export interface RootRouteChildren {
   AccountRoute: typeof AccountRoute
   CalendarRoute: typeof CalendarRoute
   CalendarsRoute: typeof CalendarsRouteWithChildren
+  FailureRoute: typeof FailureRoute
   LoginRoute: typeof LoginRoute
+  PendingRoute: typeof PendingRoute
+  SuccessRoute: typeof SuccessRoute
   WelcomeRoute: typeof WelcomeRoute
   VerifyEmailKeyRoute: typeof VerifyEmailKeyRoute
 }
@@ -173,11 +212,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CalendarsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/failure': {
+      id: '/failure'
+      path: '/failure'
+      fullPath: '/failure'
+      preLoaderRoute: typeof FailureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pending': {
+      id: '/pending'
+      path: '/pending'
+      fullPath: '/pending'
+      preLoaderRoute: typeof PendingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/success': {
+      id: '/success'
+      path: '/success'
+      fullPath: '/success'
+      preLoaderRoute: typeof SuccessRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/welcome': {
@@ -230,7 +290,10 @@ const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRoute,
   CalendarRoute: CalendarRoute,
   CalendarsRoute: CalendarsRouteWithChildren,
+  FailureRoute: FailureRoute,
   LoginRoute: LoginRoute,
+  PendingRoute: PendingRoute,
+  SuccessRoute: SuccessRoute,
   WelcomeRoute: WelcomeRoute,
   VerifyEmailKeyRoute: VerifyEmailKeyRoute,
 }
