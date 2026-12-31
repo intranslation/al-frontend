@@ -28,7 +28,8 @@ src/
   routes/             File-based routes: URLs, data loading and page composition
   features/           One folder per business area, such as calendar or payment
     <feature>/
-      components/     Screens and forms: connect hooks to primitives
+      pages/          The main content of a route, one component per page
+      components/     The parts pages are made of: forms, cards, sections
       hooks/          Business logic
       layouts/        Visual layouts used only by this feature
       types/
@@ -57,7 +58,7 @@ Each part has one job:
 | Hook | Business logic: rules, calculations, what to load and save | `features/<x>/hooks/` | Its own test, mandatory |
 | UI primitive | UI logic: open and close, focus, keyboard | `core/components/` | Not tested on its own |
 | Small component | Displays props | `features/<x>/components/` | Not tested on its own |
-| Big component | Combines small components and coordinates them, with no business rules of its own | `features/<x>/components/` | Integration test |
+| Big component | Combines small components and coordinates them, with no business rules of its own | `features/<x>/pages/` when a route renders it, otherwise `features/<x>/components/` | Integration test |
 
 A booking form, for example: `useBooking` decides which slots are free and what happens when one is taken, using the generated client. `BookingForm` shows the result with primitives from `core/`. If `BookingForm` contains an `if` about a business rule, that rule belongs in the hook.
 
@@ -70,6 +71,7 @@ Any component can use a generated hook directly. A feature hook is needed only w
 - **Routes stay thin.** A route defines the URL, loads data and renders components from features. Business UI lives in the feature.
 - **Start in a feature.** Move code to `core/` only when a second feature needs it, so `core/` doesn't become a junk drawer. UI primitives and the API client are the exceptions: they start in `core/`.
 - **Primitives know nothing about the business.** They never load data or mention bookings, clients or payments.
+- **Pages and components:** a page is what a route renders as its main content. Pages import components, never the other way around.
 - **Layouts:** the router nests layouts through route files (such as `_app.tsx`). The component they render lives in the feature's `layouts/`, or in `core/` when shared.
 
 ### Import rules
@@ -148,11 +150,21 @@ To update the client after the backend changes, start the backend on port 8000 a
 
 Settings live in `orval.config.ts`. Two of them matter most:
 
-- **Errors are thrown** (`forceSuccessResponse`). Otherwise React Query would treat a 401 or a 500 as a successful result.
-- **Requests go to `/api` on the same origin.** That is a placeholder: nothing forwards `/api` to the backend yet, so real requests fail until the API access decision below is made.
+- **Every request goes through `core/api/fetcher.ts`** (`mutator`). It adds Django's CSRF token to changes and throws on error answers. Otherwise React Query would treat a 401 or a 500 as a successful result.
+- **Requests go to `/api` on the same origin.** In development, Vite forwards `/api` to the backend on port 8000. Production has no answer yet: see the API access decision below.
+
+After a change, use `useReloadCalendars` as the mutation's `onSuccess`, so the screens show the new data.
 
 ### Custom API calls and mocks
-**For now, every screen is built on mocks.** The user will say when the backend is ready. Until then, don't connect to the real API, set up a proxy or run `npm run api:generate`.
+**Accounts and calendars use the real API** through Orval's hooks, with mocks that answer in the same shape. Booking is still only mocked, because the backend doesn't have it yet.
+
+Accounts come from [django-allauth](https://docs.allauth.org/en/latest/headless/), under `/_allauth`, with a session cookie. Read who is logged in with `useSession`.
+
+Users with `is_new` still have to give their CPF, phone or data consent. `AppLayout` sends them to `/welcome` from any page, until they finish its two steps, which also makes them owners.
+
+The Google login leaves the app: a form sends the user to Google, which returns to `/accounts/google/login/callback/` in the backend, and from there to `/login`. The mocks can't take part in that, so with them on the button logs in as a made-up user.
+
+To use the real API in development, start the backend and set `VITE_API_MOCKS=false` in `.env.local`. This turns off every mock, so booking stops working.
 
 Screens come before the backend, so `core/api/custom/` holds the API calls we write by hand and the fake answers to them. The custom calls are also the spec for the backend: it gets built to match them.
 
@@ -197,7 +209,7 @@ When the backend has the endpoint, generate it with Orval, switch the imports, a
 
 ## Open decisions (TBD)
 
-- **Styling:** how Mantine and Tailwind share the work. Theme colors are settled: they live in the Mantine theme, `core/theme.ts`, with forest green as the primary color for a nature look and clay (burnt orange) as a rare accent.
+- **Styling:** how Mantine and Tailwind share the work. Theme colors are settled: they live in the Mantine theme, `core/theme.ts`, with forest green as the primary color for a nature look, sage (soft green) for small green things, and clay (burnt orange) as a rare accent.
 - **Data loading:** when to use Router loaders versus `useQuery`.
 - **API access (postponed until the user says the backend is ready):** TanStack Start server functions versus an external API, plus authentication and error handling.
 - **Browser tests:** Playwright is the likely choice, postponed until there are real screens to test. Unit tests are settled, see [Testing](./testing.md).

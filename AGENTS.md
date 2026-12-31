@@ -58,14 +58,14 @@ lefthook runs `check`, `typecheck` and `test` in parallel before every `git push
 
 ### Styling and UI
 - UI primitives live in `src/core/components/` and handle UI logic only. They are built on Mantine. Features use them instead of importing Mantine directly, except for `Title` and `Text`.
-- Theme colors live in the Mantine theme, `src/core/theme.ts`. The primary color is forest green, for a nature look, with clay (burnt orange) as a rare accent. Don't hard-code brand colors.
-- Use Mantine's `Title` and `Text` for text, not Tailwind font classes. The font (Open Sans) and the sizes come from the theme: normal text 15px, `h1` and `h2` 24px, `h3` (card names) 18px. Calendars are 16px.
+- Theme colors live in the Mantine theme, `src/core/theme.ts`. The primary color is forest green, for a nature look, with sage (soft green, `sage` 5 with `forest` 9 text) for small green things and clay (burnt orange) as a rare accent. Don't hard-code brand colors.
+- Use Mantine's `Title` and `Text` for text, not Tailwind font classes. Fonts and sizes come from the theme: Open Sans for everything, with titles at weight 400. Sizes: normal text 15px, `h1` and `h2` 24px, `h3` (card names) 18px. Calendars are 16px.
 - **[TBD]** How Mantine and Tailwind share the rest of the work.
 
 ### Data and state
 - Server data goes through TanStack Query.
 - Orval generates the API client into `src/core/api/generated/`. Components can use the generated hooks directly. Never edit the output.
-- **Build on mocks for now.** Don't connect to the real API until the user says the backend is ready.
+- **Accounts and calendars use the real API; booking is still mocked.** In development the mocks answer everything unless `VITE_API_MOCKS=false`. Don't connect another screen until the user asks.
 - API calls the backend doesn't have yet, and all mocks, live in `src/core/api/custom/`. Use Orval's types and calls whenever they exist. Steps: [Custom API calls and mocks](./docs/architecture.md#custom-api-calls-and-mocks).
 - **[TBD]** Router loaders vs. `useQuery`.
 - Global client state goes in Zustand. Avoid React context.
@@ -79,7 +79,7 @@ lefthook runs `check`, `typecheck` and `test` in parallel before every `git push
 - Details: [Building a complex component](./docs/architecture.md#building-a-complex-component).
 
 ### Folder structure
-- Code is organized by feature: `src/features/<feature>/` with `components/`, `hooks/`, `layouts/` and `types/` as needed.
+- Code is organized by feature: `src/features/<feature>/` with `pages/`, `components/`, `hooks/`, `layouts/` and `types/` as needed. A component that a route renders as its main content goes in `pages/`, and the parts it is made of go in `components/`.
 - `src/core/` holds code shared by two or more features. Start in a feature and move code to `core/` when a second one needs it. UI primitives and the API client start in `core/`.
 - `src/routes/` stays thin: URL, data loading and composition.
 - Features don't import each other, and `core/` doesn't import features. Biome enforces this.
