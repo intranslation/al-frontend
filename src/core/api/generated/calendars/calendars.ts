@@ -25,9 +25,17 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  Calendar
+  Additional,
+  AdditionalUpdate,
+  Calendar,
+  CalendarDetails,
+  CalendarSummary,
+  CalendarWeekday,
+  MonthKpis
 } from '../models';
 
+import { fetcher } from '../../fetcher.ts';
+import type { ErrorType } from '../../fetcher.ts';
 
 // https://stackoverflow.com/questions/49579094/typescript-conditional-types-filter-out-readonly-properties-pick-only-requir/49579497#49579497
 type IfEquals<X, Y, A = X, B = never> = (<T>() => T extends X ? 1 : 2) extends <
@@ -68,6 +76,8 @@ type NonReadonly<T> = T extends string | number | boolean | bigint | symbol | nu
 } : DistributeReadOnlyOverUnions<T> : T;
 
 
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
@@ -115,35 +125,18 @@ export const getCalendarsListUrl = () => {
 }
 
 /**
- * List the current user's calendars, or create one.
+ * List the current user's calendars with their numbers, or create one.
  */
-export const calendarsList = async ( options?: RequestInit): Promise<Calendar[]> => {
+export const calendarsList = async ( options?: Parameters<typeof fetcher>[1]): Promise<CalendarSummary[]> => {
 
-  const res = await fetch(getCalendarsListUrl(),
+  return fetcher<CalendarSummary[]>(getCalendarsListUrl(),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-  if (!res.ok) {
-
-    const err: globalThis.Error & {info?: any, status?: number} = new globalThis.Error();
-    err.status = res.status;
-    try {
-      err.info = body ? JSON.parse(body) : {};
-    } catch (cause) {
-      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
-    }
-    throw err;
-  }
-  const data: Calendar[] = body ? JSON.parse(body) : {}
-  return data
-}
+);}
 
 
 
@@ -153,20 +146,20 @@ export const getCalendarsListQueryKey = () => {
     const queryKey = [
     `/api/calendars/`
     ] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof calendarsList>>, globalThis.Error & { info?: unknown; status?: number }>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof calendarsList>>, ErrorType<unknown>>;
     }
 
 
-export const getCalendarsListQueryOptions = <TData = Awaited<ReturnType<typeof calendarsList>>, TError = globalThis.Error & { info?: unknown; status?: number }>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof calendarsList>>, TError, TData>>, fetch?: RequestInit}
+export const getCalendarsListQueryOptions = <TData = Awaited<ReturnType<typeof calendarsList>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof calendarsList>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getCalendarsListQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof calendarsList>>> = ({ signal }) => calendarsList({ signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof calendarsList>>> = ({ signal }) => calendarsList({ signal, ...requestOptions });
 
 
 
@@ -176,39 +169,39 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 }
 
 export type CalendarsListQueryResult = NonNullable<Awaited<ReturnType<typeof calendarsList>>>
-export type CalendarsListQueryError = globalThis.Error & { info?: unknown; status?: number }
+export type CalendarsListQueryError = ErrorType<unknown>
 
 
-/** List the current user's calendars, or create one. */
-export function useCalendarsList<TData = Awaited<ReturnType<typeof calendarsList>>, TError = globalThis.Error & { info?: unknown; status?: number }>(
+/** List the current user's calendars with their numbers, or create one. */
+export function useCalendarsList<TData = Awaited<ReturnType<typeof calendarsList>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof calendarsList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof calendarsList>>,
           TError,
           Awaited<ReturnType<typeof calendarsList>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof fetcher>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof calendarsList>>, TError> }
-/** List the current user's calendars, or create one. */
-export function useCalendarsList<TData = Awaited<ReturnType<typeof calendarsList>>, TError = globalThis.Error & { info?: unknown; status?: number }>(
+/** List the current user's calendars with their numbers, or create one. */
+export function useCalendarsList<TData = Awaited<ReturnType<typeof calendarsList>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof calendarsList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof calendarsList>>,
           TError,
           Awaited<ReturnType<typeof calendarsList>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof fetcher>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof calendarsList>>, TError> }
-/** List the current user's calendars, or create one. */
-export function useCalendarsList<TData = Awaited<ReturnType<typeof calendarsList>>, TError = globalThis.Error & { info?: unknown; status?: number }>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof calendarsList>>, TError, TData>>, fetch?: RequestInit}
+/** List the current user's calendars with their numbers, or create one. */
+export function useCalendarsList<TData = Awaited<ReturnType<typeof calendarsList>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof calendarsList>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof calendarsList>>, TError> }
-/** List the current user's calendars, or create one. */
-export function useCalendarsList<TData = Awaited<ReturnType<typeof calendarsList>>, TError = globalThis.Error & { info?: unknown; status?: number }>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof calendarsList>>, TError, TData>>, fetch?: RequestInit}
+/** List the current user's calendars with their numbers, or create one. */
+export function useCalendarsList<TData = Awaited<ReturnType<typeof calendarsList>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof calendarsList>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof calendarsList>>, TError> } {
 
@@ -233,35 +226,18 @@ export const getCalendarsCreateUrl = () => {
 }
 
 /**
- * List the current user's calendars, or create one.
+ * List the current user's calendars with their numbers, or create one.
  */
-export const calendarsCreate = async (calendar: NonReadonly<Calendar>, options?: RequestInit): Promise<Calendar> => {
+export const calendarsCreate = async (calendar: NonReadonly<Calendar>, options?: Parameters<typeof fetcher>[1]): Promise<Calendar> => {
 
-  const res = await fetch(getCalendarsCreateUrl(),
+  return fetcher<Calendar>(getCalendarsCreateUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(calendar)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-  if (!res.ok) {
-
-    const err: globalThis.Error & {info?: any, status?: number} = new globalThis.Error();
-    err.status = res.status;
-    try {
-      err.info = body ? JSON.parse(body) : {};
-    } catch (cause) {
-      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
-    }
-    throw err;
-  }
-  const data: Calendar = body ? JSON.parse(body) : {}
-  return data
-}
+);}
 
 
 
@@ -269,16 +245,16 @@ export const calendarsCreate = async (calendar: NonReadonly<Calendar>, options?:
 
 export const getCalendarsCreateMutationKey = () => ['calendarsCreate'] as const;
 
-export const getCalendarsCreateMutationOptions = <TError = globalThis.Error & { info?: unknown; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof calendarsCreate>>, TError,CalendarsCreateMutationVariables, TContext>, fetch?: RequestInit}
+export const getCalendarsCreateMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof calendarsCreate>>, TError,CalendarsCreateMutationVariables, TContext>, request?: SecondParameter<typeof fetcher>}
 ): UseMutationOptions<Awaited<ReturnType<typeof calendarsCreate>>, TError,CalendarsCreateMutationVariables, TContext> => {
 
 const mutationKey = getCalendarsCreateMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -286,7 +262,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof calendarsCreate>>, CalendarsCreateMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  calendarsCreate(data,fetchOptions)
+          return  calendarsCreate(data,requestOptions)
         }
 
 
@@ -298,12 +274,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type CalendarsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof calendarsCreate>>>
     export type CalendarsCreateMutationBody = NonReadonly<Calendar>
-    export type CalendarsCreateMutationError = globalThis.Error & { info?: unknown; status?: number }
+    export type CalendarsCreateMutationError = ErrorType<unknown>
     export type CalendarsCreateMutationVariables = {data: NonReadonly<Calendar>}
 
-    /** List the current user's calendars, or create one. */
-export const useCalendarsCreate = <TError = globalThis.Error & { info?: unknown; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof calendarsCreate>>, TError,CalendarsCreateMutationVariables, TContext>, fetch?: RequestInit}
+    /** List the current user's calendars with their numbers, or create one. */
+export const useCalendarsCreate = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof calendarsCreate>>, TError,CalendarsCreateMutationVariables, TContext>, request?: SecondParameter<typeof fetcher>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof calendarsCreate>>,
         TError,
@@ -311,4 +287,597 @@ export const useCalendarsCreate = <TError = globalThis.Error & { info?: unknown;
         TContext
       > => {
       return useMutation(getCalendarsCreateMutationOptions(options), queryClient);
+    }
+    export const getCalendarsReadUrl = (calendarId: string,) => {
+
+
+
+
+  return `/api/calendars/${calendarId}/`
+}
+
+/**
+ * Show a calendar to anyone, or let its owner edit the settings.
+ */
+export const calendarsRead = async (calendarId: string, options?: Parameters<typeof fetcher>[1]): Promise<CalendarDetails> => {
+
+  return fetcher<CalendarDetails>(getCalendarsReadUrl(calendarId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getCalendarsReadQueryKey = (calendarId: string,) => {
+    const queryKey = [
+    `/api/calendars/${calendarId}/`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof calendarsRead>>, ErrorType<unknown>>;
+    }
+
+
+export const getCalendarsReadQueryOptions = <TData = Awaited<ReturnType<typeof calendarsRead>>, TError = ErrorType<unknown>>(calendarId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof calendarsRead>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCalendarsReadQueryKey(calendarId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof calendarsRead>>> = ({ signal }) => calendarsRead(calendarId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: calendarId !== null && calendarId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof calendarsRead>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof calendarsRead>>, TError> }
+}
+
+export type CalendarsReadQueryResult = NonNullable<Awaited<ReturnType<typeof calendarsRead>>>
+export type CalendarsReadQueryError = ErrorType<unknown>
+
+
+/** Show a calendar to anyone, or let its owner edit the settings. */
+export function useCalendarsRead<TData = Awaited<ReturnType<typeof calendarsRead>>, TError = ErrorType<unknown>>(
+ calendarId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof calendarsRead>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof calendarsRead>>,
+          TError,
+          Awaited<ReturnType<typeof calendarsRead>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof calendarsRead>>, TError> }
+/** Show a calendar to anyone, or let its owner edit the settings. */
+export function useCalendarsRead<TData = Awaited<ReturnType<typeof calendarsRead>>, TError = ErrorType<unknown>>(
+ calendarId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof calendarsRead>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof calendarsRead>>,
+          TError,
+          Awaited<ReturnType<typeof calendarsRead>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof calendarsRead>>, TError> }
+/** Show a calendar to anyone, or let its owner edit the settings. */
+export function useCalendarsRead<TData = Awaited<ReturnType<typeof calendarsRead>>, TError = ErrorType<unknown>>(
+ calendarId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof calendarsRead>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof calendarsRead>>, TError> }
+/** Show a calendar to anyone, or let its owner edit the settings. */
+export function useCalendarsRead<TData = Awaited<ReturnType<typeof calendarsRead>>, TError = ErrorType<unknown>>(
+ calendarId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof calendarsRead>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof calendarsRead>>, TError> } {
+
+  const queryOptions = getCalendarsReadQueryOptions(calendarId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof calendarsRead>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getCalendarsPartialUpdateUrl = (calendarId: string,) => {
+
+
+
+
+  return `/api/calendars/${calendarId}/`
+}
+
+/**
+ * Show a calendar to anyone, or let its owner edit the settings.
+ */
+export const calendarsPartialUpdate = async (calendarId: string,
+    calendarDetails: NonReadonly<CalendarDetails>, options?: Parameters<typeof fetcher>[1]): Promise<CalendarDetails> => {
+
+  return fetcher<CalendarDetails>(getCalendarsPartialUpdateUrl(calendarId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(calendarDetails)
+  }
+);}
+
+
+
+
+
+export const getCalendarsPartialUpdateMutationKey = () => ['calendarsPartialUpdate'] as const;
+
+export const getCalendarsPartialUpdateMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof calendarsPartialUpdate>>, TError,CalendarsPartialUpdateMutationVariables, TContext>, request?: SecondParameter<typeof fetcher>}
+): UseMutationOptions<Awaited<ReturnType<typeof calendarsPartialUpdate>>, TError,CalendarsPartialUpdateMutationVariables, TContext> => {
+
+const mutationKey = getCalendarsPartialUpdateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof calendarsPartialUpdate>>, CalendarsPartialUpdateMutationVariables> = (props) => {
+          const {calendarId,data} = props ?? {};
+
+          return  calendarsPartialUpdate(calendarId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CalendarsPartialUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof calendarsPartialUpdate>>>
+    export type CalendarsPartialUpdateMutationBody = NonReadonly<CalendarDetails>
+    export type CalendarsPartialUpdateMutationError = ErrorType<unknown>
+    export type CalendarsPartialUpdateMutationVariables = {calendarId: string;data: NonReadonly<CalendarDetails>}
+
+    /** Show a calendar to anyone, or let its owner edit the settings. */
+export const useCalendarsPartialUpdate = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof calendarsPartialUpdate>>, TError,CalendarsPartialUpdateMutationVariables, TContext>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof calendarsPartialUpdate>>,
+        TError,
+        CalendarsPartialUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCalendarsPartialUpdateMutationOptions(options), queryClient);
+    }
+    export const getCalendarsAdditionalsListUrl = (calendarId: string,) => {
+
+
+
+
+  return `/api/calendars/${calendarId}/additionals/`
+}
+
+/**
+ * List a calendar's additionals, or add one. Only the owner sees the disabled ones.
+ */
+export const calendarsAdditionalsList = async (calendarId: string, options?: Parameters<typeof fetcher>[1]): Promise<Additional[]> => {
+
+  return fetcher<Additional[]>(getCalendarsAdditionalsListUrl(calendarId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getCalendarsAdditionalsListQueryKey = (calendarId: string,) => {
+    const queryKey = [
+    `/api/calendars/${calendarId}/additionals/`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof calendarsAdditionalsList>>, ErrorType<unknown>>;
+    }
+
+
+export const getCalendarsAdditionalsListQueryOptions = <TData = Awaited<ReturnType<typeof calendarsAdditionalsList>>, TError = ErrorType<unknown>>(calendarId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof calendarsAdditionalsList>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCalendarsAdditionalsListQueryKey(calendarId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof calendarsAdditionalsList>>> = ({ signal }) => calendarsAdditionalsList(calendarId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: calendarId !== null && calendarId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof calendarsAdditionalsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof calendarsAdditionalsList>>, TError> }
+}
+
+export type CalendarsAdditionalsListQueryResult = NonNullable<Awaited<ReturnType<typeof calendarsAdditionalsList>>>
+export type CalendarsAdditionalsListQueryError = ErrorType<unknown>
+
+
+/** List a calendar's additionals, or add one. Only the owner sees the disabled ones. */
+export function useCalendarsAdditionalsList<TData = Awaited<ReturnType<typeof calendarsAdditionalsList>>, TError = ErrorType<unknown>>(
+ calendarId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof calendarsAdditionalsList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof calendarsAdditionalsList>>,
+          TError,
+          Awaited<ReturnType<typeof calendarsAdditionalsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof calendarsAdditionalsList>>, TError> }
+/** List a calendar's additionals, or add one. Only the owner sees the disabled ones. */
+export function useCalendarsAdditionalsList<TData = Awaited<ReturnType<typeof calendarsAdditionalsList>>, TError = ErrorType<unknown>>(
+ calendarId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof calendarsAdditionalsList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof calendarsAdditionalsList>>,
+          TError,
+          Awaited<ReturnType<typeof calendarsAdditionalsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof calendarsAdditionalsList>>, TError> }
+/** List a calendar's additionals, or add one. Only the owner sees the disabled ones. */
+export function useCalendarsAdditionalsList<TData = Awaited<ReturnType<typeof calendarsAdditionalsList>>, TError = ErrorType<unknown>>(
+ calendarId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof calendarsAdditionalsList>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof calendarsAdditionalsList>>, TError> }
+/** List a calendar's additionals, or add one. Only the owner sees the disabled ones. */
+export function useCalendarsAdditionalsList<TData = Awaited<ReturnType<typeof calendarsAdditionalsList>>, TError = ErrorType<unknown>>(
+ calendarId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof calendarsAdditionalsList>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof calendarsAdditionalsList>>, TError> } {
+
+  const queryOptions = getCalendarsAdditionalsListQueryOptions(calendarId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof calendarsAdditionalsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getCalendarsAdditionalsCreateUrl = (calendarId: string,) => {
+
+
+
+
+  return `/api/calendars/${calendarId}/additionals/`
+}
+
+/**
+ * List a calendar's additionals, or add one. Only the owner sees the disabled ones.
+ */
+export const calendarsAdditionalsCreate = async (calendarId: string,
+    additional: NonReadonly<Additional>, options?: Parameters<typeof fetcher>[1]): Promise<Additional> => {
+
+  return fetcher<Additional>(getCalendarsAdditionalsCreateUrl(calendarId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(additional)
+  }
+);}
+
+
+
+
+
+export const getCalendarsAdditionalsCreateMutationKey = () => ['calendarsAdditionalsCreate'] as const;
+
+export const getCalendarsAdditionalsCreateMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof calendarsAdditionalsCreate>>, TError,CalendarsAdditionalsCreateMutationVariables, TContext>, request?: SecondParameter<typeof fetcher>}
+): UseMutationOptions<Awaited<ReturnType<typeof calendarsAdditionalsCreate>>, TError,CalendarsAdditionalsCreateMutationVariables, TContext> => {
+
+const mutationKey = getCalendarsAdditionalsCreateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof calendarsAdditionalsCreate>>, CalendarsAdditionalsCreateMutationVariables> = (props) => {
+          const {calendarId,data} = props ?? {};
+
+          return  calendarsAdditionalsCreate(calendarId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CalendarsAdditionalsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof calendarsAdditionalsCreate>>>
+    export type CalendarsAdditionalsCreateMutationBody = NonReadonly<Additional>
+    export type CalendarsAdditionalsCreateMutationError = ErrorType<unknown>
+    export type CalendarsAdditionalsCreateMutationVariables = {calendarId: string;data: NonReadonly<Additional>}
+
+    /** List a calendar's additionals, or add one. Only the owner sees the disabled ones. */
+export const useCalendarsAdditionalsCreate = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof calendarsAdditionalsCreate>>, TError,CalendarsAdditionalsCreateMutationVariables, TContext>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof calendarsAdditionalsCreate>>,
+        TError,
+        CalendarsAdditionalsCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCalendarsAdditionalsCreateMutationOptions(options), queryClient);
+    }
+    export const getCalendarsAdditionalsPartialUpdateUrl = (calendarId: string,
+    additionalId: string,) => {
+
+
+
+
+  return `/api/calendars/${calendarId}/additionals/${additionalId}/`
+}
+
+/**
+ * Edit an additional, or turn it on or off.
+ */
+export const calendarsAdditionalsPartialUpdate = async (calendarId: string,
+    additionalId: string,
+    additionalUpdate: NonReadonly<AdditionalUpdate>, options?: Parameters<typeof fetcher>[1]): Promise<AdditionalUpdate> => {
+
+  return fetcher<AdditionalUpdate>(getCalendarsAdditionalsPartialUpdateUrl(calendarId,additionalId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(additionalUpdate)
+  }
+);}
+
+
+
+
+
+export const getCalendarsAdditionalsPartialUpdateMutationKey = () => ['calendarsAdditionalsPartialUpdate'] as const;
+
+export const getCalendarsAdditionalsPartialUpdateMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof calendarsAdditionalsPartialUpdate>>, TError,CalendarsAdditionalsPartialUpdateMutationVariables, TContext>, request?: SecondParameter<typeof fetcher>}
+): UseMutationOptions<Awaited<ReturnType<typeof calendarsAdditionalsPartialUpdate>>, TError,CalendarsAdditionalsPartialUpdateMutationVariables, TContext> => {
+
+const mutationKey = getCalendarsAdditionalsPartialUpdateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof calendarsAdditionalsPartialUpdate>>, CalendarsAdditionalsPartialUpdateMutationVariables> = (props) => {
+          const {calendarId,additionalId,data} = props ?? {};
+
+          return  calendarsAdditionalsPartialUpdate(calendarId,additionalId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CalendarsAdditionalsPartialUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof calendarsAdditionalsPartialUpdate>>>
+    export type CalendarsAdditionalsPartialUpdateMutationBody = NonReadonly<AdditionalUpdate>
+    export type CalendarsAdditionalsPartialUpdateMutationError = ErrorType<unknown>
+    export type CalendarsAdditionalsPartialUpdateMutationVariables = {calendarId: string;additionalId: string;data: NonReadonly<AdditionalUpdate>}
+
+    /** Edit an additional, or turn it on or off. */
+export const useCalendarsAdditionalsPartialUpdate = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof calendarsAdditionalsPartialUpdate>>, TError,CalendarsAdditionalsPartialUpdateMutationVariables, TContext>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof calendarsAdditionalsPartialUpdate>>,
+        TError,
+        CalendarsAdditionalsPartialUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCalendarsAdditionalsPartialUpdateMutationOptions(options), queryClient);
+    }
+    export const getCalendarsKpisListUrl = (calendarId: string,) => {
+
+
+
+
+  return `/api/calendars/${calendarId}/kpis/`
+}
+
+/**
+ * Show the owner a calendar's income and booked days per month.
+ */
+export const calendarsKpisList = async (calendarId: string, options?: Parameters<typeof fetcher>[1]): Promise<MonthKpis[]> => {
+
+  return fetcher<MonthKpis[]>(getCalendarsKpisListUrl(calendarId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getCalendarsKpisListQueryKey = (calendarId: string,) => {
+    const queryKey = [
+    `/api/calendars/${calendarId}/kpis/`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof calendarsKpisList>>, ErrorType<unknown>>;
+    }
+
+
+export const getCalendarsKpisListQueryOptions = <TData = Awaited<ReturnType<typeof calendarsKpisList>>, TError = ErrorType<unknown>>(calendarId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof calendarsKpisList>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCalendarsKpisListQueryKey(calendarId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof calendarsKpisList>>> = ({ signal }) => calendarsKpisList(calendarId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: calendarId !== null && calendarId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof calendarsKpisList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof calendarsKpisList>>, TError> }
+}
+
+export type CalendarsKpisListQueryResult = NonNullable<Awaited<ReturnType<typeof calendarsKpisList>>>
+export type CalendarsKpisListQueryError = ErrorType<unknown>
+
+
+/** Show the owner a calendar's income and booked days per month. */
+export function useCalendarsKpisList<TData = Awaited<ReturnType<typeof calendarsKpisList>>, TError = ErrorType<unknown>>(
+ calendarId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof calendarsKpisList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof calendarsKpisList>>,
+          TError,
+          Awaited<ReturnType<typeof calendarsKpisList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof calendarsKpisList>>, TError> }
+/** Show the owner a calendar's income and booked days per month. */
+export function useCalendarsKpisList<TData = Awaited<ReturnType<typeof calendarsKpisList>>, TError = ErrorType<unknown>>(
+ calendarId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof calendarsKpisList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof calendarsKpisList>>,
+          TError,
+          Awaited<ReturnType<typeof calendarsKpisList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof calendarsKpisList>>, TError> }
+/** Show the owner a calendar's income and booked days per month. */
+export function useCalendarsKpisList<TData = Awaited<ReturnType<typeof calendarsKpisList>>, TError = ErrorType<unknown>>(
+ calendarId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof calendarsKpisList>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof calendarsKpisList>>, TError> }
+/** Show the owner a calendar's income and booked days per month. */
+export function useCalendarsKpisList<TData = Awaited<ReturnType<typeof calendarsKpisList>>, TError = ErrorType<unknown>>(
+ calendarId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof calendarsKpisList>>, TError, TData>>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof calendarsKpisList>>, TError> } {
+
+  const queryOptions = getCalendarsKpisListQueryOptions(calendarId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof calendarsKpisList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getCalendarsWeekdaysUpdateUrl = (calendarId: string,) => {
+
+
+
+
+  return `/api/calendars/${calendarId}/weekdays/`
+}
+
+/**
+ * Replace a calendar's available weekdays and their prices.
+ */
+export const calendarsWeekdaysUpdate = async (calendarId: string,
+    calendarWeekday: CalendarWeekday, options?: Parameters<typeof fetcher>[1]): Promise<CalendarWeekday> => {
+
+  return fetcher<CalendarWeekday>(getCalendarsWeekdaysUpdateUrl(calendarId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(calendarWeekday)
+  }
+);}
+
+
+
+
+
+export const getCalendarsWeekdaysUpdateMutationKey = () => ['calendarsWeekdaysUpdate'] as const;
+
+export const getCalendarsWeekdaysUpdateMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof calendarsWeekdaysUpdate>>, TError,CalendarsWeekdaysUpdateMutationVariables, TContext>, request?: SecondParameter<typeof fetcher>}
+): UseMutationOptions<Awaited<ReturnType<typeof calendarsWeekdaysUpdate>>, TError,CalendarsWeekdaysUpdateMutationVariables, TContext> => {
+
+const mutationKey = getCalendarsWeekdaysUpdateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof calendarsWeekdaysUpdate>>, CalendarsWeekdaysUpdateMutationVariables> = (props) => {
+          const {calendarId,data} = props ?? {};
+
+          return  calendarsWeekdaysUpdate(calendarId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CalendarsWeekdaysUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof calendarsWeekdaysUpdate>>>
+    export type CalendarsWeekdaysUpdateMutationBody = CalendarWeekday
+    export type CalendarsWeekdaysUpdateMutationError = ErrorType<unknown>
+    export type CalendarsWeekdaysUpdateMutationVariables = {calendarId: string;data: CalendarWeekday}
+
+    /** Replace a calendar's available weekdays and their prices. */
+export const useCalendarsWeekdaysUpdate = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof calendarsWeekdaysUpdate>>, TError,CalendarsWeekdaysUpdateMutationVariables, TContext>, request?: SecondParameter<typeof fetcher>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof calendarsWeekdaysUpdate>>,
+        TError,
+        CalendarsWeekdaysUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCalendarsWeekdaysUpdateMutationOptions(options), queryClient);
     }
